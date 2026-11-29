@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="referrer" content="no-referrer">
-    <title>GOONZONE V30</title>
+    <title>GOONZONE</title>
     <style>
         body, html { background:#000; color:#fff; font-family:sans-serif; margin:0; padding:0; width:100vw; height:100vh; overflow:hidden; }
         #setup-screen { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; height:100vh; width:100vw; overflow-y:auto; padding:24px 0; box-sizing:border-box; }
@@ -24,7 +24,6 @@
         .batch-row button { padding:4px 10px; font-size:.75rem; flex-shrink:0; }
 
         #arena-screen { display:none; position:relative; width:100vw; height:100vh; background:#000; }
-		#drive-box, #stream-box .sub:has(#cb-input) { display:none !important; }
         #grid-container { position:absolute; inset:0; display:grid; gap:2px; background:#000; }
         .region { display:grid; gap:2px; min-width:0; min-height:0; }
         .cell { background:#000; position:relative; overflow:hidden; cursor:pointer; display:flex; align-items:center; justify-content:center; min-width:0; min-height:0; }
@@ -47,6 +46,10 @@
         #dock-zone { position:absolute; z-index:30; pointer-events:none; border:2px dashed #38bdf8; background:rgba(56,189,248,.22); box-sizing:border-box; display:none; }
         .cell-dot { display:none; position:absolute; top:50%; right:8px; margin-top:-16px; z-index:9; width:32px; height:32px; border-radius:50%; background:rgba(0,0,0,.55); color:#fff; align-items:center; justify-content:center; font-size:1.1rem; line-height:1; border:1px solid rgba(255,255,255,.35); touch-action:manipulation; user-select:none; }
         #free-tools { display:inline-flex; gap:6px; align-items:center; }
+        /* Chaturbate search box switched off (not used). Delete this line to bring it back. */
+        #stream-box .sub:has(#cb-input) { display:none !important; }
+        #fit-tools { display:inline-flex; gap:8px; align-items:center; font-size:.8rem; color:#ddd; }
+        #fit-tools select { background:#111; color:#fff; border:1px solid #333; border-radius:6px; padding:5px; }
         #free-toast { position:absolute; left:50%; bottom:60px; transform:translateX(-50%); z-index:40; background:rgba(0,0,0,.9); color:#fff; border:1px solid #666; padding:8px 14px; border-radius:6px; font-size:.85rem; display:none; pointer-events:none; }
         #drive-box input[type=text], #drive-box select, #cloud-box input[type=text] { width:100%; box-sizing:border-box; background:#111; color:#fff; border:1px solid #333; border-radius:6px; padding:9px; margin:0 0 8px; font-size:.85rem; }
         #drive-box textarea { height:70px !important; min-height:60px !important; }
@@ -119,6 +122,8 @@
 	#cam-only-wrap, #mix-favs-wrap { display:flex; align-items:center; gap:4px; font-size:.8rem; background:rgba(30,30,30,.9); border:1px solid #444; border-radius:4px; padding:6px 8px; color:#fff; cursor:pointer; }
         #controls button:disabled { opacity:.35; cursor:default; }
         .cell-actions button.snd.on { background:#22c55e; border-color:#22c55e; color:#000; }
+        .cell-actions input.vsl { width:84px; height:22px; accent-color:#22c55e; pointer-events:auto; background:rgba(0,0,0,.85); border:1px solid #555; border-radius:4px; padding:0 4px; box-sizing:border-box; }
+        @media (hover:none) { .cell-actions input.vsl { pointer-events:none; } .cell.reveal .cell-actions input.vsl { pointer-events:auto; } }
         #comic-bar { display:none; gap:6px; align-items:center; }
         #comic-pos { font-size:.8rem; min-width:76px; text-align:center; cursor:pointer; background:rgba(30,30,30,.9); border:1px solid #444; border-radius:4px; padding:6px 8px; }
         #comic-box { margin-top:18px; padding:14px; width:80%; max-width:600px; box-sizing:border-box; text-align:center; border:1px dashed #444; border-radius:10px; }
@@ -167,16 +172,52 @@
         .pk-row .bd { font-size:.65rem; background:#222; border:1px solid #444; border-radius:3px; padding:1px 5px; color:#aaa; flex-shrink:0; }
         .pk-row .at { font-size:.65rem; color:#22c55e; flex-shrink:0; }
         .pk-empty { color:#777; font-size:.8rem; padding:14px; text-align:center; }
+        /* ---- Audio panel ---- */
+        #aud-btn.on { background:#22c55e; border-color:#22c55e; color:#000; }
+        #audio-panel { display:none; position:absolute; top:0; left:0; bottom:0; width:360px; max-width:94vw; z-index:31; background:rgba(8,8,8,.97); border-right:1px solid #333; flex-direction:column; color:#ddd; }
+        #audio-panel.open { display:flex; }
+        #audio-panel header { padding:10px 12px; border-bottom:1px solid #262626; display:flex; align-items:center; gap:8px; }
+        #audio-panel header b { flex:1; font-size:.9rem; font-weight:600; }
+        #audio-panel header button { padding:4px 10px; }
+        .ap-scroll { flex:1; overflow-y:auto; padding:8px 10px 20px; }
+        .ap-scroll h4 { margin:14px 0 6px; font-size:.8rem; color:#9ca3af; font-weight:600; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+        .ap-hint { font-weight:400; font-size:.65rem; color:#666; }
+        .ap-qtools { margin-left:auto; display:flex; gap:3px; }
+        .ap-scroll button { background:#1c1c1c; color:#ddd; border:1px solid #444; border-radius:4px; padding:3px 8px; font-size:.75rem; cursor:pointer; }
+        .ap-scroll button:hover { background:#3b82f6; border-color:#3b82f6; color:#fff; }
+        .ap-scroll input[type=text] { width:100%; box-sizing:border-box; background:#111; color:#fff; border:1px solid #444; border-radius:4px; padding:6px 8px; font-size:.8rem; }
+        .ap-file { display:block; text-align:center; background:#1c1c1c; border:1px dashed #555; border-radius:6px; padding:9px; font-size:.8rem; cursor:pointer; margin-bottom:6px; }
+        .ap-file:hover { border-color:#22c55e; }
+        .ap-urlrow { display:flex; gap:6px; }
+        .ap-urlrow button { flex-shrink:0; }
+        #ap-note { color:#f59e0b; font-size:.72rem; min-height:0; }
+        #ap-note:not(:empty) { padding-top:5px; }
+        .ap-empty { color:#666; font-size:.75rem; padding:6px 2px; }
+        .ap-row { display:flex; align-items:center; gap:6px; padding:5px 6px; border:1px solid #262626; border-radius:6px; margin-bottom:4px; font-size:.78rem; }
+        .ap-row.cur { border-color:#22c55e; background:#0c1a10; }
+        .ap-row.done { opacity:.45; }
+        .ap-row .nm { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .ap-row .bd { font-size:.62rem; background:#222; border:1px solid #444; border-radius:3px; padding:1px 5px; color:#aaa; flex-shrink:0; }
+        .ap-row button { padding:2px 7px; flex-shrink:0; }
+        .ap-pl { border:1px solid #2d4a35; border-radius:6px; padding:6px 7px; margin-bottom:6px; background:#0c1410; }
+        .ap-pl .top { display:flex; align-items:center; gap:5px; font-size:.78rem; }
+        .ap-pl .top .nm { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .ap-pl .sub { display:flex; align-items:center; gap:6px; margin-top:5px; font-size:.68rem; color:#9ca3af; }
+        .ap-pl input[type=range] { accent-color:#22c55e; min-width:0; }
+        .ap-pl .seek { flex:1; }
+        .ap-pl .vol { width:70px; }
+        .ap-pl button.on { background:#f59e0b; border-color:#f59e0b; color:#000; }
+        #aud-yt { position:fixed; right:0; bottom:0; width:220px; height:124px; opacity:.01; pointer-events:none; z-index:-1; overflow:hidden; }
     </style>
 </head>
 <body>
 
     <div id="setup-screen">
         <div id="setup-top">
-            <h1>Arena V28</h1>
+            <h1>GOONZONE</h1>
             <div id="stats"></div>
             <div id="btn-row">
-                <button id="back-btn" class="secondary">Back to Arena</button>
+                <button id="back-btn" class="secondary">Back to GOONZONE</button>
                 <button id="setup-favs-btn" class="secondary">★ View Favorites</button>
                 <button id="clear-btn" class="secondary">Clear filtered-out history</button>
                 <button id="purge-btn" class="secondary" title="Checks every favorite that has no saved file and removes the ones whose link no longer loads (a backup file of what was removed is downloaded first)">🧹 Purge dead favorites</button>
@@ -225,11 +266,25 @@
                     <button id="cloud-forget-btn" class="secondary">Remove cloud favorites</button>
                 </div>
                 <div id="cloud-status" class="hint"></div>
+                <details id="up-box"><summary>⬆ Upload favorites to the bucket (PC)</summary>
+                    <div class="hint">Every favorite saved in your folder is also sent to the bucket, and the manifest is kept up to date. The key is stored only in this browser.</div>
+                    <input type="text" id="up-endpoint" placeholder="S3 endpoint (s3.us-west-004.backblazeb2.com)" autocomplete="off" autocapitalize="off" spellcheck="false">
+                    <input type="text" id="up-bucket" placeholder="Bucket name" autocomplete="off" autocapitalize="off" spellcheck="false">
+                    <input type="text" id="up-keyid" placeholder="keyID" autocomplete="off" autocapitalize="off" spellcheck="false">
+                    <input type="password" id="up-secret" placeholder="applicationKey" autocomplete="new-password" autocapitalize="off" spellcheck="false" style="width:100%;box-sizing:border-box;background:#111;color:#fff;border:1px solid #333;border-radius:6px;padding:9px;margin:0 0 8px;font-size:.85rem;">
+                    <label class="chk"><input type="checkbox" id="up-auto" checked> Upload automatically after saving</label>
+                    <label class="chk"><input type="checkbox" id="up-src" checked> Include original page links in the manifest</label>
+                    <div class="btn-row">
+                        <button id="up-test-btn" class="secondary">Test upload</button>
+                        <button id="up-now-btn">⬆ Upload now</button>
+                    </div>
+                    <div id="up-status" class="hint"></div>
+                </details>
                 <details><summary>How to set this up (one time)</summary>
                     <ol>
                         <li>Create a free Backblaze B2 bucket (public), add the CORS rule, upload your <code>favorites</code> folder. The step-by-step is in <code>SETUP.txt</code>.</li>
-                        <li>Run <code>make_manifest.py</code> on your Arena save folder, upload the <code>m-….json</code> it creates along with the files.</li>
-                        <li>Paste the manifest's web address above and press Load. It is remembered, and re-read every time Arena opens, so new uploads appear on their own.</li>
+                        <li>Run <code>make_manifest.py</code> on your GOONZONE save folder, upload the <code>m-….json</code> it creates along with the files.</li>
+                        <li>Paste the manifest's web address above and press Load. It is remembered, and re-read every time GOONZONE opens, so new uploads appear on their own.</li>
                     </ol>
                     <div class="hint">The manifest has an unguessable name: anyone who has the link can see the list, so keep it private. Cloud favorites aren't copied into your local folder.</div>
                 </details>
@@ -268,10 +323,10 @@
                     <b>Private mode (sign in):</b>
                     <ol>
                         <li><i>OAuth consent screen</i>: External, add your own Google account under <i>Test users</i>.</li>
-                        <li><i>Credentials → OAuth client ID → Web application</i>. Add the address you open Arena from (e.g. <code>https://yoursite.netlify.app</code>) under <i>Authorized JavaScript origins</i>. This does <b>not</b> work from a local file.</li>
+                        <li><i>Credentials → OAuth client ID → Web application</i>. Add the address you open GOONZONE from (e.g. <code>https://yoursite.netlify.app</code>) under <i>Authorized JavaScript origins</i>. This does <b>not</b> work from a local file.</li>
                         <li>Paste the Client ID above, choose <i>Private</i>, press <i>Sign in &amp; load</i>. Google warns the app is unverified: <i>Advanced → continue</i> (it is your own app).</li>
                     </ol>
-                    <b>On your phone:</b> open Arena from a web address (for example drag the HTML file onto <code>app.netlify.com/drop</code>, or use GitHub Pages). Your keys are typed on the phone and never stored in the file.
+                    <b>On your phone:</b> open GOONZONE from a web address (for example drag the HTML file onto <code>app.netlify.com/drop</code>, or use GitHub Pages). Your keys are typed on the phone and never stored in the file.
                 </details>
             </div>
 
@@ -309,7 +364,8 @@
                 <button id="comic-exit" title="Back to the normal arena (your dojin stays on the shelf)">✕ Close dojin</button>
             </div>
             <button id="dojin-btn" title="Resume reading your dojin in the spotlight">📖 Dojin</button>
-            <button id="pick-btn" title="Choose which video or stream goes in which spot (V)">📺 Pick</button>
+            <button id="aud-btn" title="Audio: library, queue and mixer (A)">🎵 Audio</button>
+            <button id="pick-btn" style="display:none" title="Choose which video or stream goes in which spot (V)">📺 Pick</button>
             <select id="layout-select" title="Layout">
                 <option value="spot1">Spotlight ×1 (native size)</option>
                 <option value="spot2">Spotlight ×2 (native size)</option>
@@ -364,9 +420,29 @@
             <span id="folder-status" style="font-size:.75rem;color:#aaa"></span>
             <button id="drive-reconnect" style="display:none" title="Your Google sign-in expired: tap to renew it">☁ Reconnect Drive</button>
             <span id="free-tools"><button id="free-add" title="Add a tile: splits the biggest tile in two">➕ Tile</button><button id="free-reset" title="Put this layout back to its default arrangement">↺ Reset layout</button></span>
+            <span id="fit-tools"><button id="fit-btn" title="Fit as many tiles as possible (none smaller than the minimum), each shaped like its image, with the spotlight in the middle. Live streams stay where they are.">⛶ Auto-fill</button><label title="Re-fit automatically on the timer, when the spotlight changes, and when the window is resized. This replaces manual divider edits (the spotlight keeps the size you gave it)."><input type="checkbox" id="fit-keep"> Keep fitting</label><label title="Smallest tile allowed (the square root of its area, in pixels)">min <input type="range" id="fit-min" min="100" max="520" step="10" style="width:90px;vertical-align:middle"> <span id="fit-min-val"></span>px</label><select id="fit-every" title="How often to re-fit"><option value="10">every 10 s</option><option value="25">every 25 s</option><option value="45">every 45 s</option><option value="90">every 90 s</option></select></span>
             <button id="ctl-hide" title="Hide this bar so it can't cover anything (press H to bring it back)">🙈 Hide bar</button>
             <button id="reset-btn">← Add More HTML</button>
         </div>
+        <div id="audio-panel">
+            <header><b>🎵 Audio</b><button id="ap-stopall" class="secondary" title="Stop everything that is playing here">■ Stop all</button><button id="ap-close" class="secondary" title="Close (A or Esc)">✕</button></header>
+            <div class="ap-scroll">
+                <div class="ap-add">
+                    <label class="ap-file">📁 Add audio files<input id="ap-files" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus" multiple hidden></label>
+                    <div class="ap-urlrow"><input id="ap-url" type="text" placeholder="YouTube link or direct .mp3 link…" autocomplete="off"><button id="ap-url-add">Add</button></div>
+                    <div id="ap-note"></div>
+                </div>
+                <h4>Playing <span class="ap-hint">each has its own volume; the top slider is the master</span></h4>
+                <div id="ap-mixer"></div>
+                <h4>Queue
+                    <span class="ap-qtools"><button id="ap-qprev" title="Previous">⏮</button><button id="ap-qplay" title="Play / pause the queue">▶</button><button id="ap-qnext" title="Next">⏭</button><button id="ap-qshuf" title="Shuffle the queue">🔀</button><button id="ap-qclear" title="Clear the queue">Clear</button></span></h4>
+                <div id="ap-queue"></div>
+                <h4>Library <span class="ap-hint">links are remembered; local files last until you reload</span></h4>
+                <input id="ap-filter" type="text" placeholder="Filter by name…" autocomplete="off">
+                <div id="ap-lib"></div>
+            </div>
+        </div>
+        <div id="aud-yt"></div>
         <div id="picker">
             <header><b>📺 Pick a video / stream</b><button id="pk-close" class="secondary" title="Close (V or Esc)">✕</button></header>
             <div class="pk-tools">
@@ -414,7 +490,7 @@
         const purged = new Set(loadJSON('arenaPurgedV1', []));        // favorites you purged: they stay gone even if an old export / folder file still lists them
         const savePurged = () => saveJSON('arenaPurgedV1', [...purged]);
         const favorites = new Map(loadJSON('arenaFavoritesV1', []).map(f => [f._key, f]));
-        const prefs = Object.assign({ layout: window.innerWidth > 1024 ? '3x2' : (window.innerWidth < 600 ? '1x2' : '2x3'), fit: 'contain', fitSpot: 'cover', volume: 0.7, camAR: '16:9', dojinCams: 0, camOnly: true, mixFavs: false, stillMix: 'med' }, loadJSON('arenaPrefsV1', {}));
+        const prefs = Object.assign({ layout: window.innerWidth > 1024 ? '3x2' : (window.innerWidth < 600 ? '1x2' : '2x3'), fit: 'contain', fitSpot: 'cover', volume: 0.7, camAR: '16:9', dojinCams: 0, camOnly: true, mixFavs: false, stillMix: 'med', fitMin: 220, fitKeep: false, fitEvery: 25 }, loadJSON('arenaPrefsV1', {}));
         if (prefs.layout === 'spot') prefs.layout = 'spot1';
         // Tiling boards: your edited arrangement of a layout, remembered per layout and screen shape ("3x2|Ld" = 3x2 on a desktop-sized landscape screen)
         let nodeSeq = 0;
@@ -456,7 +532,8 @@
         const shelf = [];            // every dojin opened this session (kept so you can close/resume without re-uploading)
         let lastDojin = null;
         let lastHeroSize = '';
-        let soundKey = null;                       // the one item (if any) that currently has sound on
+        const soundSet = new Set(), soundVol = new Map();      // videos that have sound on (any number), and each one's own volume 0-1
+        const vidVol = k => Math.min(1, prefs.volume * (soundVol.has(k) ? soundVol.get(k) : 1));
         const histories = { pool: [], favs: [] };  // skipped items, so you can go back
         let camRR = 0;
         let heroTarget = null, heroRR = 0;   // which hero slot the next promoted tile replaces
@@ -499,7 +576,7 @@
         const failedLog = new Map();      // key -> { tried, raw } for items that failed every attempt
         function logFailure(item) {
             failedLog.set(item._key, { tried: [...(item._fb || [item.url])], raw: item._raw || item.raw || '' });
-            console.warn('Arena: failed to load', item._key, [...(item._fb || [item.url])]);
+            console.warn('GOONZONE: failed to load', item._key, [...(item._fb || [item.url])]);
         }
         function safeDecode(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
         function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
@@ -796,7 +873,7 @@
                 function takeFor(pos) {
             const isS = i => P()[i] && P()[i].isStream;
             if (slotKind(pos) !== 'cam') {
-                if (!streamsCamOnly()) return takeNext();
+                if (!streamsCamOnly()) return takeNextFit(pos);
                 let k = poolQueue.findIndex(i => !isS(i));
                 if (k < 0 && viewMode === 'favs' && favPool.length) { refillFavQueue(); k = poolQueue.findIndex(i => !isS(i)); }
                 return k >= 0 ? poolQueue.splice(k, 1)[0] : null;
@@ -1075,11 +1152,11 @@
         function validTree(n, depth) {
             if (!n || typeof n !== 'object' || depth > 40) return false;
             if (!n.a && !n.b) return true;
-            return (n.d === 'v' || n.d === 'h') && typeof n.r === 'number' && n.r > 0.01 && n.r < 0.99 && validTree(n.a, depth + 1) && validTree(n.b, depth + 1);
+            return (n.d === 'v' || n.d === 'h') && typeof n.r === 'number' && n.r > 0.0004 && n.r < 0.9996 && validTree(n.a, depth + 1) && validTree(n.b, depth + 1);
         }
         function reid(n) { n.id = 'n' + (++nodeSeq); if (n.a) { reid(n.a); reid(n.b); } return n; }
         function fillIds(n) { if (!n.id) n.id = 'n' + (++nodeSeq); if (n.a) { fillIds(n.a); fillIds(n.b); } }
-        function treeLeaves(n, out = []) { if (!n.a) out.push(n); else { treeLeaves(n.a, out); treeLeaves(n.b, out); } return out; }
+        function treeLeaves(n, out = []) { if (!n.a) { if (!n.pad) out.push(n); } else { treeLeaves(n.a, out); treeLeaves(n.b, out); } return out; }      // tiles only: a pad is empty black space
         const cloneTree = n => JSON.parse(JSON.stringify(n));
         function findNode(n, test) { if (test(n)) return n; return n.a ? (findNode(n.a, test) || findNode(n.b, test)) : null; }
         function parentOf(root, node) { if (!root.a) return null; if (root.a === node || root.b === node) return root; return parentOf(root.a, node) || parentOf(root.b, node); }
@@ -1088,11 +1165,11 @@
             const p = parentOf(root, leaf); if (!p) return null;
             return replaceNode(root, p, p.a === leaf ? p.b : p.a);
         }
-        const minW = n => !n.a ? curMin.w : (n.d === 'v' ? minW(n.a) + minW(n.b) : Math.max(minW(n.a), minW(n.b)));
-        const minH = n => !n.a ? curMin.h : (n.d === 'h' ? minH(n.a) + minH(n.b) : Math.max(minH(n.a), minH(n.b)));
+        const minW = n => !n.a ? (n.pad ? 0 : curMin.w) : (n.d === 'v' ? minW(n.a) + minW(n.b) : Math.max(minW(n.a), minW(n.b)));
+        const minH = n => !n.a ? (n.pad ? 0 : curMin.h) : (n.d === 'h' ? minH(n.a) + minH(n.b) : Math.max(minH(n.a), minH(n.b)));
         // Lay a tree out in pixels: every tile's rectangle and every divider's position
         function lay(n, x, y, w, h, out) {
-            if (!n.a) { out.leaves.push({ n, x, y, w, h }); return out; }
+            if (!n.a) { if (n.pad) (out.pads || (out.pads = [])).push({ n, x, y, w, h }); else out.leaves.push({ n, x, y, w, h }); return out; }
             if (n.d === 'v') { const w1 = w * n.r; lay(n.a, x, y, w1, h, out); lay(n.b, x + w1, y, w - w1, h, out); out.divs.push({ n, x: x + w1, y, len: h, box: { x, y, w, h } }); }
             else { const h1 = h * n.r; lay(n.a, x, y, w, h1, out); lay(n.b, x, y + h1, w, h - h1, out); out.divs.push({ n, x, y: y + h1, len: w, box: { x, y, w, h } }); }
             return out;
@@ -1169,7 +1246,7 @@
             if (!tree) { virtualTree = measureVirtual(); tree = virtualTree; }
             if (!tree) return;
             const { W, H } = boardSize();
-            layNow(tree).divs.forEach(d => {
+            layNow(tree).divs.filter(d => !d.n.a.pad && !d.n.b.pad).forEach(d => {
                 const el = document.createElement('div');
                 el.className = 'tile-div ' + d.n.d; el.dataset.id = d.n.id;
                 placeDivider(el, d, W, H);
@@ -1180,6 +1257,8 @@
 
         // Commit a new tree: tiles keep their pictures (leaf.slot says which current tile each leaf was), then rebuild once
         function setBoard(tree) {
+            const wasFit = !!(boards[boardKey()] && boards[boardKey()].fit);
+            if (wasFit && tree.fit == null) tree.fit = 1;      // an auto-filled board stays one: its tiles keep whole images (no cropping)
             fillIds(tree);
             const leaves = treeLeaves(tree);
             const permute = arr => leaves.map(l => (l.slot == null ? null : (arr[l.slot] == null ? null : arr[l.slot])));
@@ -1202,7 +1281,7 @@
             const move = ev => {
                 if (!moved) {
                     if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return;
-                    moved = true;
+                    moved = true; boardBusy = true;
                     if (!boardTree()) { if (!virtualTree) return; setBoard(virtualTree); }      // first real edit: this layout becomes your own arrangement
                 }
                 const tree = boardTree(); if (!tree) return;
@@ -1226,7 +1305,7 @@
             };
             const up = () => {
                 window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
-                divEls.forEach(d => d.classList.remove('act'));
+                divEls.forEach(d => d.classList.remove('act')); boardBusy = false;
                 if (moved && boardTree()) saveBoards();
             };
             window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
@@ -1252,7 +1331,7 @@
             let zoneEl = gridContainer.querySelector(':scope > #dock-zone');
             if (!zoneEl) { zoneEl = document.createElement('div'); zoneEl.id = 'dock-zone'; gridContainer.appendChild(zoneEl); }
             const move = ev => {
-                if (!moved) { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return; moved = true; cell.classList.add('dragging'); }
+                if (!moved) { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return; moved = true; boardBusy = true; cell.classList.add('dragging'); }
                 const tree = uiTree(); if (!tree) return;
                 const gr = gridContainer.getBoundingClientRect(), px = ev.clientX - gr.left, py = ev.clientY - gr.top;
                 const L = layNow(tree).leaves.find(l => px >= l.x && px < l.x + l.w && py >= l.y && py < l.y + l.h);
@@ -1267,7 +1346,7 @@
             };
             const up = () => {
                 window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
-                cell.classList.remove('dragging'); zoneEl.style.display = 'none';
+                cell.classList.remove('dragging'); zoneEl.style.display = 'none'; boardBusy = false;
                 if (moved && zone) applyDock(slot, zone.target, zone.side);
             };
             window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
@@ -1306,7 +1385,7 @@
             setBoard(res);
         }
         function resetBoard() {
-            delete boards[boardKey()]; saveBoards();
+            delete boards[boardKey()]; saveBoards(); prefs.fitKeep = false; savePrefs(); syncFitUi();
             heroTarget = null; heroRR = 0; camRR = 0;
             if (isSpot()) { rebuildLayout(); pickAnimatedHero(); }
             rebuildLayout(); syncFreeUi();
@@ -1314,6 +1393,247 @@
         function syncFreeUi() { $('free-reset').disabled = !boardTree(); }
         $('free-add').addEventListener('click', addTile);
         $('free-reset').addEventListener('click', resetBoard);
+
+        // ---------- Auto-fill packing: a centred spotlight, every other tile exactly its image's shape, black only at the outer edges ----------
+        const FIT_MAXN = 120;
+        const fitPad = () => ({ pad: 1 });
+        function fitChain(d, parts) {                      // parts: [{node, size}] in order; sizes in px, they end up as nested split ratios
+            parts = parts.filter(p => p.size > 0.4);
+            if (!parts.length) return fitPad();
+            if (parts.length === 1) return parts[0].node;
+            const tot = parts.reduce((n, p) => n + p.size, 0);
+            return { d, r: Math.min(0.9995, Math.max(0.0005, parts[0].size / tot)), a: parts[0].node, b: fitChain(d, parts.slice(1)) };
+        }
+        // Fill a band that is Wb wide and at most Hmax tall with justified rows (every row is exactly Wb wide, tiles keep their shape).
+        // avail = [{ar, slot}] candidates in order; an item that can't be big enough in this band is skipped (it stays available for the next band).
+        // inv = work sideways (columns instead of rows). Returns rows of {h, items:[{k, len}]} where k indexes `avail`.
+        function fitFillBand(Wb, Hmax, s, avail, inv) {
+            let best = { rows: [], used: 0, total: 0 };
+            if (Wb < s * 0.6 || Hmax < s * 0.6) return best;
+            const asp = it => (inv ? 1 / it.ar : it.ar);
+            const feas = []; avail.forEach((it, k) => { if (s / Math.sqrt(asp(it)) <= Hmax + 0.5 && asp(it) * Hmax >= s * 0.5) feas.push(k); });
+            const maxRows = Math.max(1, Math.floor(Hmax / (s * 0.6)));
+            for (let rt = 1; rt <= maxRows; rt++) {
+                const T = Hmax / rt, rows = [], fz = feas.slice(); let p = 0, total = 0;
+                for (let r = 0; r < rt; r++) {
+                    let row = null;
+                    for (let tries = 0; tries < 8 && !row; tries++) {
+                        const items = []; let sumA = 0, need = 0, q = p;
+                        while (q < fz.length) {
+                            const k = fz[q], a = asp(avail[k]);
+                            const needAfter = Math.max(need, s / Math.sqrt(a));            // the row must stay tall enough that every tile is at least size s
+                            if (items.length && Wb / (sumA + a) < needAfter - 0.5) break;
+                            items.push({ k, a, at: q }); sumA += a; need = needAfter; q++;
+                            if (Wb / sumA <= T + 0.5) break;
+                        }
+                        if (!items.length) break;
+                        const h = Wb / sumA;
+                        if (h >= need - 0.5) {
+                            const h2 = Math.min(h, Hmax - total);                      // too tall for what is left of the band: shrink the whole row (same shapes), centred, black at its ends
+                            if (h2 >= need - 0.5) { row = { h: h2, items, pad: Wb - sumA * h2 }; p = q; break; }
+                        }
+                        let worst = items[0]; items.forEach(it => { if (it.a < worst.a) worst = it; });      // can't make this row work: leave out the most awkward shape and retry
+                        fz.splice(worst.at, 1);
+                    }
+                    if (!row) break;
+                    rows.push({ h: row.h, pad: row.pad, items: row.items.map(it => ({ k: it.k, len: it.a * row.h })) }); total += row.h;
+                }
+                const used = rows.reduce((n, r) => n + r.items.length, 0);
+                if (used > best.used || (used === best.used && total > best.total)) best = { rows, used, total };
+            }
+            return best;
+        }
+        // R = {w, h} of the region. sup = [{slot, ar}] items in reading order (hero excluded); beyond them, new items of shape defAR are assumed.
+        // hero = null, or {slot, ar, fw, fh} (fw/fh = a fixed size as a fraction of the region, used when the spotlight keeps a size you gave it)
+        function fitPlan(R, sup, hero, s, defAR) {
+            const avail0 = sup.map(e => ({ ar: e.ar || defAR, slot: e.slot }));
+            while (avail0.length < FIT_MAXN) avail0.push({ ar: defAR, slot: null });
+            const take = (avail, band) => { const gone = new Set(); band.rows.forEach(r => r.items.forEach(it => gone.add(it.k))); return avail.filter((_, k) => !gone.has(k)); };
+            const rowsTree = (band, avail, inv) => band.rows.map(r => ({
+                size: r.h, node: fitChain(inv ? 'h' : 'v', [{ node: fitPad(), size: (r.pad || 0) / 2 }, ...r.items.map(it => ({ node: { slot: avail[it.k].slot }, size: it.len })), { node: fitPad(), size: (r.pad || 0) / 2 }])
+            }));
+            if (!hero) {                                    // plain region: justified rows, block centred, black at the outer edges
+                const band = fitFillBand(R.w, R.h, s, avail0, false);
+                const slack = R.h - band.total;
+                return { tree: fitChain('h', [{ node: fitPad(), size: slack / 2 }, ...rowsTree(band, avail0, false), { node: fitPad(), size: slack / 2 }]), count: band.used };
+            }
+            const cands = [];
+            if (hero.fw && hero.fh) cands.push([hero.fw * R.w, hero.fh * R.h]);
+            else for (let f = 0.2; f <= 0.68; f += 0.02) {
+                let hh = f * R.h, hw = hh * hero.ar;
+                if (hw > 0.64 * R.w) { hw = 0.64 * R.w; hh = hw / hero.ar; }
+                if (Math.sqrt(hw * hh) >= s * 1.1) cands.push([hw, hh]);
+            }
+            if (!cands.length) cands.push([Math.min(R.w * 0.5, R.h * 0.5 * hero.ar), Math.min(R.h * 0.5, R.w * 0.5 / hero.ar)]);
+            let best = null;
+            for (const [hw0, hh0] of cands) {
+                const hw = Math.min(hw0, R.w), hh = Math.min(hh0, R.h), x0 = (R.w - hw) / 2, y0 = (R.h - hh) / 2;
+                let av = avail0;
+                const top = fitFillBand(R.w, y0, s, av, false), topAv = av; av = take(av, top);
+                const left = fitFillBand(hh, x0, s, av, true), leftAv = av; av = take(av, left);
+                const right = fitFillBand(hh, x0, s, av, true), rightAv = av; av = take(av, right);
+                const bot = fitFillBand(R.w, y0, s, av, false), botAv = av;
+                const used = top.used + left.used + right.used + bot.used, count = 1 + used;
+                const area = hw * hh + [top, left, right, bot].reduce((n, b) => n + b.rows.reduce((m, r) => m + r.items.reduce((q, it) => q + it.len * r.h, 0), 0), 0);
+                if (!best || count > best.count || (count === best.count && area > best.area)) best = { count, area, hw, hh, x0, y0, top, left, right, bot, topAv, leftAv, rightAv, botAv };
+            }
+            const b = best;
+            const leftCols = rowsTree(b.left, b.leftAv, true).reverse(), rightCols = rowsTree(b.right, b.rightAv, true);
+            const middle = fitChain('v', [{ node: fitPad(), size: b.x0 - b.left.total }, ...leftCols, { node: { slot: hero.slot, hero: true }, size: b.hw }, ...rightCols, { node: fitPad(), size: R.w - b.hw - b.x0 - b.right.total }]);
+            const tree = fitChain('h', [{ node: fitPad(), size: b.y0 - b.top.total }, ...rowsTree(b.top, b.topAv, false), { node: middle, size: b.hh }, ...rowsTree(b.bot, b.botAv, false), { node: fitPad(), size: b.y0 - b.bot.total }]);
+            return { tree, count: b.count, hw: b.hw, hh: b.hh };
+        }
+
+        let boardBusy = false;                                  // true while you are dragging a divider or a tile
+        let fitMeta = { heroKey: null, last: 0, W: 0, H: 0 };
+        const fitBoardOn = () => { const t = boardTree(); return !!(t && t.fit); };
+        const slotIsStream = slot => { const it = slotItem(slot); return !!(it && it.isStream); };
+        const itemAR = it => (it && it._dim && it._dim.w && it._dim.h ? it._dim.w / it._dim.h : null);
+        function splitRect(n, r) {
+            return n.d === 'v' ? [{ x: r.x, y: r.y, w: r.w * n.r, h: r.h }, { x: r.x + r.w * n.r, y: r.y, w: r.w * (1 - n.r), h: r.h }]
+                               : [{ x: r.x, y: r.y, w: r.w, h: r.h * n.r }, { x: r.x, y: r.y + r.h * n.r, w: r.w, h: r.h * (1 - n.r) }];
+        }
+        // Do a layout change and slide every tile from where it was to where it is now
+        function withFlip(fn) {
+            const before = new Map();
+            cells.forEach(c => { const it = c._item; if (it && !it.isStream) before.set(it._key, c.getBoundingClientRect()); });
+            fn();
+            const moved = [];
+            cells.forEach(c => {
+                const it = c._item; if (!it || it.isStream) return;
+                const b = before.get(it._key); if (!b) return;
+                const r = c.getBoundingClientRect(); if (!r.width || !r.height) return;
+                const dx = b.left - r.left, dy = b.top - r.top, sx = b.width / r.width, sy = b.height / r.height;
+                if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < 0.01 && Math.abs(sy - 1) < 0.01) return;
+                c.style.transformOrigin = '0 0'; c.style.transition = 'none'; c.style.transform = `translate(${dx}px,${dy}px) scale(${sx},${sy})`; moved.push(c);
+            });
+            if (!moved.length) return;
+            void gridContainer.offsetWidth;
+            requestAnimationFrame(() => moved.forEach(c => { c.style.transition = 'transform .6s cubic-bezier(.2,.8,.2,1)'; c.style.transform = ''; }));
+            setTimeout(() => moved.forEach(c => { c.style.transition = ''; c.style.transformOrigin = ''; }), 900);
+        }
+        function autoFit(manual, force) {
+            if (!arenaStarted || comic.on) { if (manual) freeToast('Start the wall first, then Auto-fill'); return false; }
+            const base = uiTree(); if (!base) { if (manual) freeToast('The layout is still loading: try again'); return false; }
+            const { W, H } = boardSize(), s = prefs.fitMin;
+            const tree0 = cloneTree(base);
+            // free regions = parts of the board with no live stream in them (streams stay exactly where they are)
+            const regions = [];
+            (function walk(n, r) {
+                if (!treeLeaves(n).some(l => slotIsStream(l.slot))) { if (treeLeaves(n).length) regions.push({ n, r }); return; }
+                if (!n.a) return;
+                const [ra, rb] = splitRect(n, r); walk(n.a, ra); walk(n.b, rb);
+            })(tree0, { x: 0, y: 0, w: W, h: H });
+            const usable = regions.filter(g => g.n === tree0 || treeLeaves(g.n).length >= 2);
+            if (!usable.length) { if (manual) freeToast('Nothing to fill: only live streams are on the board'); return false; }
+            let main = usable[0]; usable.forEach(g => { if (g.r.w * g.r.h > main.r.w * main.r.h) main = g; });
+            if (force) { const fg = usable.find(g => layRegion(g).some(e => e.key === force.key)); if (fg) main = fg; }      // native size: the region holding that tile gets the spotlight
+            let heroInfo = null, total = 0;
+            usable.forEach(g => {
+                const lv = layRegion(g);
+                const known = lv.map(e => e.ar).filter(Boolean).sort((a, b) => a - b);
+                const defAR = Math.min(2, Math.max(0.6, known.length ? known[Math.floor(known.length / 2)] : 1.5));
+                let hero = null, heroEntry = null;
+                if (g === main) {
+                    heroEntry = (force && lv.find(e => e.key === force.key)) || lv.find(e => fitMeta.heroKey && e.key === fitMeta.heroKey) || lv.find(e => e.node.hero) || lv.slice().sort((a, b) => b.rect.w * b.rect.h - a.rect.w * a.rect.h)[0];
+                    const ar = heroEntry.ar || heroEntry.rect.w / heroEntry.rect.h;
+                    hero = { slot: heroEntry.node.slot, ar };
+                    heroInfo = { key: heroEntry.key, userHero: false };
+                    if (force && heroEntry.key === force.key) {      // native size wins over everything else: others shrink or move out
+                        const k = Math.min(1, 0.92 * g.r.w / force.w, 0.92 * g.r.h / force.h);
+                        hero.fw = force.w * k / g.r.w; hero.fh = force.h * k / g.r.h; heroInfo.userHero = true; heroInfo.scale = k;
+                    } else if (fitMeta.heroKey && heroEntry.key === fitMeta.heroKey) {      // same spotlight as last time
+                        const fw = Math.min(0.92, heroEntry.rect.w / g.r.w), fh = Math.min(0.92, heroEntry.rect.h / g.r.h);
+                        const gaveSize = Math.abs(fw - fitMeta.fw) > 0.012 || Math.abs(fh - fitMeta.fh) > 0.012;      // you dragged it to a new size
+                        const unchanged = Math.abs(W - fitMeta.W) < 2 && Math.abs(H - fitMeta.H) < 2 && s === fitMeta.s;
+                        heroInfo.userHero = !!(fitMeta.userHero || gaveSize);
+                        if (heroInfo.userHero || unchanged) { hero.fw = fw; hero.fh = fh; }      // a size you gave it is kept until it cycles out; otherwise only re-chosen when the window or minimum changed
+                    }
+                }
+                const sup = lv.filter(e => e !== heroEntry).map(e => ({ slot: e.node.slot, ar: e.ar }));
+                const plan = fitPlan({ w: g.r.w, h: g.r.h }, sup, hero, s, defAR);
+                g.result = plan.tree; total += plan.count;
+                if (g === main && plan.hw) { heroInfo.fw = plan.hw / g.r.w; heroInfo.fh = plan.hh / g.r.h; }
+            });
+            const rebuilt = (function rb(n) {
+                const g = usable.find(x => x.n === n); if (g) return g.result;
+                if (!n.a) return n;
+                return { d: n.d, r: n.r, a: rb(n.a), b: rb(n.b) };
+            })(tree0);
+            if (!treeLeaves(rebuilt).length) return false;
+            rebuilt.fit = 1;
+            fitMeta = { heroKey: heroInfo ? heroInfo.key : null, userHero: heroInfo ? heroInfo.userHero : false, fw: heroInfo ? heroInfo.fw : 0, fh: heroInfo ? heroInfo.fh : 0, s, last: Date.now(), W, H };
+            boardBusy = false;
+            withFlip(() => setBoard(rebuilt));
+            if (force && heroInfo) freeToast(`⛶ Native size ${force.w}×${force.h}` + (heroInfo.scale < 0.995 ? ` (shown at ${Math.round(heroInfo.scale * 100)}% to fit)` : ''));
+            else if (manual) freeToast(`⛶ ${treeLeaves(rebuilt).length} tiles`);
+            return true;
+        }
+        function nativeOnBoard(pos) {
+            const it = slotItem(pos);
+            if (!it || !it._dim) { freeToast('Native size is not known for this one yet'); return; }
+            autoFit(false, { key: it._key, w: it._dim.w, h: it._dim.h });
+        }
+        function layRegion(g) {                      // the tiles of a free region, in reading order, with their shapes
+            const out = lay(g.n, g.r.x, g.r.y, g.r.w, g.r.h, { leaves: [], divs: [] });
+            const rows = out.leaves.map(L => { const it = slotItem(L.n.slot); return { node: L.n, rect: { x: L.x - g.r.x, y: L.y - g.r.y, w: L.w, h: L.h }, ar: itemAR(it), key: it ? it._key : null }; });
+            rows.sort((a, b) => { const ay = Math.round((a.rect.y + a.rect.h / 2) / 90), by = Math.round((b.rect.y + b.rect.h / 2) / 90); return ay - by || a.rect.x - b.rect.x; });
+            return rows;
+        }
+        // When a tile cycles, prefer the next item whose shape matches the tile (only shapes we already know)
+        function takeNextFit(pos) {
+            const t = boardTree();
+            if (!t || !t.fit) return takeNext();
+            const L = layNow(t).leaves[pos]; if (!L) return takeNext();
+            const want = Math.log(L.w / L.h); let best = -1, bestD = 0.3;
+            const lim = Math.min(poolQueue.length, 18);
+            for (let k = 0; k < lim; k++) {
+                const m = P()[poolQueue[k]]; const ar = m && !m.isStream ? itemAR(m) : null;
+                if (!ar) continue;
+                const d = Math.abs(Math.log(ar) - want);
+                if (d < bestD) { bestD = d; best = k; }
+            }
+            if (best >= 0) return poolQueue.splice(best, 1)[0];
+            return takeNext();
+        }
+        // Quietly learn the shape of the next few queued items so the match above has something to choose from
+        const probing = new Set();
+        function probeQueue() {
+            if (!fitBoardOn()) return;
+            for (let k = 0; k < Math.min(poolQueue.length, 10) && probing.size < 4; k++) {
+                const m = P()[poolQueue[k]];
+                if (!m || m._dim || m.isStream || m.sprite || m._gd || m._probeFail || probing.has(m._key) || (m._size && m._size > 25 * 1048576)) continue;
+                probing.add(m._key);
+                const done = () => probing.delete(m._key);
+                if (m.isVideo || VID_RE.test(m.url)) {
+                    const v = document.createElement('video'); v.preload = 'metadata'; v.muted = true;
+                    v.onloadedmetadata = () => { if (v.videoWidth) m._dim = { w: v.videoWidth, h: v.videoHeight }; v.removeAttribute('src'); v.load(); done(); };
+                    v.onerror = () => { m._probeFail = 1; done(); }; v.src = m.url;
+                } else {
+                    const im = new Image(); im.referrerPolicy = 'no-referrer';
+                    im.onload = () => { if (im.naturalWidth) m._dim = { w: im.naturalWidth, h: im.naturalHeight }; done(); };
+                    im.onerror = () => { m._probeFail = 1; done(); }; im.src = m.url;
+                }
+            }
+        }
+        function fitTick() {
+            if (!arenaStarted || comic.on || boardBusy || !cells.length) return;
+            const t = boardTree(); if (!t || !t.fit) return;
+            const now = Date.now(), { W, H } = boardSize();
+            const hl = treeLeaves(t).find(l => l.hero), hi = hl ? slotItem(hl.slot) : null;
+            const heroChanged = hi && fitMeta.heroKey && hi._key !== fitMeta.heroKey;
+            const resized = fitMeta.W && (Math.abs(W - fitMeta.W) > 2 || Math.abs(H - fitMeta.H) > 2);
+            if (prefs.fitKeep && (resized || (heroChanged && now - fitMeta.last > 900) || now - fitMeta.last >= prefs.fitEvery * 1000)) autoFit(false);
+            probeQueue();
+        }
+        setInterval(fitTick, 1000);
+        function syncFitUi() { $('fit-keep').checked = !!prefs.fitKeep; $('fit-min').value = prefs.fitMin; $('fit-min-val').textContent = prefs.fitMin; $('fit-every').value = String(prefs.fitEvery); }
+        $('fit-btn').addEventListener('click', () => autoFit(true));
+        $('fit-keep').addEventListener('change', e => { prefs.fitKeep = e.target.checked; savePrefs(); if (prefs.fitKeep) autoFit(true); });
+        const refitSoon = debounce(() => { if (fitBoardOn()) { fitMeta.heroKey = null; autoFit(false); } }, 400);
+        $('fit-min').addEventListener('input', e => { prefs.fitMin = +e.target.value; $('fit-min-val').textContent = prefs.fitMin; savePrefs(); refitSoon(); });
+        $('fit-every').addEventListener('change', e => { prefs.fitEvery = +e.target.value; savePrefs(); });
+        syncFitUi();
 
         // Per-tile controls: a drag handle strip (desktop: on hover) and, on touch screens, a small ⋯ dot that shows that tile's buttons
         let revealTimer = 0;
@@ -1373,7 +1693,7 @@
             gridContainer.innerHTML = '';
             cells = [];
             const st = gridContainer.style;
-            const tileCover = curFit() === 'cover';
+            const tileCover = curFit() === 'cover' && !(boardTree() && boardTree().fit);
             if (geo.kind === 'tree') {
                 st.display = 'block'; st.gridTemplateColumns = ''; st.gridTemplateRows = '';
                 const tree = boardTree(), { W, H } = boardSize();
@@ -1556,7 +1876,7 @@
                 activeSlots[i] = nx;
             }
             cells.forEach((c, i) => renderCell(c, i));
-            if (soundKey && !gridContainer.querySelector(`video[data-key="${CSS.escape(soundKey)}"]`)) soundKey = null;
+            pruneSound();
             updateStats();
         }
 
@@ -1589,16 +1909,18 @@
         }
 
         // Only one item can have sound at a time; everything else stays muted
+        function pruneSound() { [...soundSet].forEach(k => { if (!gridContainer.querySelector(`video[data-key="${CSS.escape(k)}"]`)) soundSet.delete(k); }); }
         function syncSound() {
-            gridContainer.querySelectorAll('video').forEach(v => { v.muted = v.dataset.key !== soundKey; });
+            gridContainer.querySelectorAll('video').forEach(v => { const k = v.dataset.key; v.muted = !soundSet.has(k); v.volume = vidVol(k); });
             gridContainer.querySelectorAll('button.snd').forEach(b => {
-                const on = b.dataset.key === soundKey;
+                const on = soundSet.has(b.dataset.key);
                 b.classList.toggle('on', on);
                 b.textContent = on ? '🔊 Sound on' : '🔇 Sound off';
             });
+            gridContainer.querySelectorAll('input.vsl').forEach(r => { r.value = soundVol.has(r.dataset.key) ? soundVol.get(r.dataset.key) : 1; });
         }
         function toggleSound(item) {
-            soundKey = soundKey === item._key ? null : item._key;
+            if (soundSet.has(item._key)) soundSet.delete(item._key); else soundSet.add(item._key);
             syncSound();
         }
 
@@ -1611,7 +1933,7 @@
             activeSlots[pos] = takeFor(pos);
             updateStats();
             renderCell(cell, pos);
-            if (soundKey && !gridContainer.querySelector(`video[data-key="${CSS.escape(soundKey)}"]`)) soundKey = null;
+            pruneSound();
         }
 
         function toggleFavorite(item, btn) {
@@ -1706,10 +2028,10 @@
                 else if (item._gd && (item._blob || driveBlobMode)) { if (item._blob) mediaEl.src = item._blob; else deferDirect = true; }      // this device can't load Drive links directly: use the background download
                 else mediaEl.src = item.url;
                 mediaEl.autoplay = true; mediaEl.loop = true; mediaEl.playsInline = true;
-                mediaEl.muted = soundKey !== item._key;      // sound is OFF unless you turned it on for this one
+                mediaEl.muted = !soundSet.has(item._key);      // sound is OFF unless you turned it on for this one
                 mediaEl.dataset.key = item._key;
-                mediaEl.volume = prefs.volume;
-                if (!mediaEl.muted) mediaEl.play().catch(() => { soundKey = null; mediaEl.muted = true; mediaEl.play().catch(() => {}); setTimeout(syncSound, 0); });
+                mediaEl.volume = vidVol(item._key);
+                if (!mediaEl.muted) mediaEl.play().catch(() => { soundSet.delete(item._key); mediaEl.muted = true; mediaEl.play().catch(() => {}); setTimeout(syncSound, 0); });
             } else {
                 mediaEl = document.createElement('img');
                 mediaEl.referrerPolicy = 'no-referrer';
@@ -1812,13 +2134,20 @@
                 actions.appendChild(mkBtn('✂ Crop / zoom', () => openCropPanel(cell, mediaEl, item)));
             }      // hovering an embedded player doesn't reach the tile, so keep the buttons visible
             if (isVid) {
-                const on = soundKey === item._key;
+                const on = soundSet.has(item._key);
                 const sb = mkBtn(on ? '🔊 Sound on' : '🔇 Sound off', () => toggleSound(item), 'snd' + (on ? ' on' : ''));
                 sb.dataset.key = item._key;
                 actions.appendChild(sb);
+                const vs = document.createElement('input');      // this video's own volume (the top slider is the master)
+                vs.type = 'range'; vs.min = 0; vs.max = 1; vs.step = 0.05; vs.className = 'vsl'; vs.dataset.key = item._key;
+                vs.value = soundVol.has(item._key) ? soundVol.get(item._key) : 1; vs.title = 'Volume for this video';
+                ['click', 'pointerdown', 'mousedown', 'touchstart'].forEach(ev => vs.addEventListener(ev, e => e.stopPropagation()));
+                vs.addEventListener('input', () => { soundVol.set(item._key, +vs.value); soundSet.add(item._key); syncSound(); });
+                actions.appendChild(vs);
             }
             if (pos >= heroCount()) {
-                if (heroKinds().includes('media')) actions.appendChild(mkBtn('⛶ Show native size', () => setHero(pos)));
+                if (boardTree()) { if (!item.isStream && !item.sprite) actions.appendChild(mkBtn('⛶ Native size', () => nativeOnBoard(pos))); }
+                else if (heroKinds().includes('media')) actions.appendChild(mkBtn('⛶ Show native size', () => setHero(pos)));
                 if (item.isStream && hasCam()) actions.appendChild(mkBtn('📺 Move to cam spot', () => setCam(pos)));
             }
             if (slotKind(pos) === 'media' && heroKinds().filter(k => k === 'media').length > 1) actions.appendChild(mkBtn('⇄ Replace this one', () => setHeroTarget(pos)));
@@ -1898,6 +2227,8 @@
             return { url, _raw: url, isVideo, _anim: !!(it.a || isVideo || /\.gif$/i.test(path)), pageUrl: it.g || '', _key: it.k || ('cloud:' + path), _guess: false, _cloud: 1, _size: it.s || undefined, sprite: null, isStream: false, streamType: null, name: path.split('/').pop() };
         }
         let cloudBusy = false;
+        let cloudItems = null;                 // the manifest's own list, kept so uploads can add to it
+        const cloudPaths = new Set();          // every file path the manifest lists
         async function loadCloud(silent) {
             if (cloudBusy) return;
             const url = cleanSecret(cloudUrlEl.value).trim();
@@ -1910,8 +2241,9 @@
                 catch (e) { throw new Error('Could not read the manifest. Usually the bucket\'s CORS rule is missing or the link is wrong (see SETUP.txt step 4).'); }
                 if (!res.ok) throw new Error('The manifest answered ' + res.status + (res.status === 404 ? ' (not found: check the link and that the bucket is Public)' : res.status === 401 || res.status === 403 ? ' (access denied: the bucket must be Public)' : '') + '.');
                 let data; try { data = await res.json(); } catch (e) { throw new Error('That link is not a manifest (not valid JSON).'); }
-                if (!data || !Array.isArray(data.items)) throw new Error('That file is not an Arena manifest.');
+                if (!data || !Array.isArray(data.items)) throw new Error('That file is not a GOONZONE manifest.');
                 const base = url.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
+                cloudItems = data.items.filter(it => it && typeof it.p === 'string'); cloudPaths.clear(); cloudItems.forEach(it => cloudPaths.add(it.p));
                 const seen = new Set(); let added = 0, relinked = 0;
                 data.items.forEach(it => {
                     const rec = it && cloudRecord(base, it);
@@ -1943,7 +2275,147 @@
             saveJSON('arenaFavoritesV1', [...favorites.values()]);
             cloudStatus('Cloud favorites removed from this device.');
         });
-        if (cloudPrefs.url) setTimeout(() => loadCloud(true), 0);      // quietly pick up new uploads every time Arena opens
+        if (cloudPrefs.url) setTimeout(() => loadCloud(true), 0);      // quietly pick up new uploads every time GOONZONE opens
+        // ---- AWS Signature V4 (what Backblaze's S3-compatible API expects) ----
+        const SIG_ENC = new TextEncoder();
+        const sigHex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+        const sigSha = async data => sigHex(await crypto.subtle.digest('SHA-256', typeof data === 'string' ? SIG_ENC.encode(data) : data));
+        async function sigHmac(key, msg) {
+            const k = await crypto.subtle.importKey('raw', typeof key === 'string' ? SIG_ENC.encode(key) : key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+            return crypto.subtle.sign('HMAC', k, SIG_ENC.encode(msg));
+        }
+        const awsEnc = s => encodeURIComponent(s).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+        // headers: object of lowercase name -> value (must include host, x-amz-content-sha256, x-amz-date). Returns the Authorization header value.
+        async function sigV4({ method, path, query = '', headers, payloadHash, region, service = 's3', keyId, secret, amzDate }) {
+            const names = Object.keys(headers).sort();
+            const canonHeaders = names.map(n => n + ':' + String(headers[n]).trim().replace(/\s+/g, ' ') + '\n').join('');
+            const signed = names.join(';');
+            const canonical = [method, path, query, canonHeaders, signed, payloadHash].join('\n');
+            const day = amzDate.slice(0, 8), scope = `${day}/${region}/${service}/aws4_request`;
+            const toSign = ['AWS4-HMAC-SHA256', amzDate, scope, await sigSha(canonical)].join('\n');
+            let k = await sigHmac('AWS4' + secret, day);
+            k = await sigHmac(k, region); k = await sigHmac(k, service); k = await sigHmac(k, 'aws4_request');
+            const sig = sigHex(await sigHmac(k, toSign));
+            return `AWS4-HMAC-SHA256 Credential=${keyId}/${scope}, SignedHeaders=${signed}, Signature=${sig}`;
+        }
+
+        // ================= UPLOAD TO THE BUCKET =================
+        const upPrefs = Object.assign({ endpoint: '', bucket: '', keyId: '', secret: '', auto: true, sources: true }, loadJSON('arenaB2V1', {}));
+        const upEls = { endpoint: $('up-endpoint'), bucket: $('up-bucket'), keyId: $('up-keyid'), secret: $('up-secret'), auto: $('up-auto'), sources: $('up-src') };
+        upEls.endpoint.value = upPrefs.endpoint; upEls.bucket.value = upPrefs.bucket; upEls.keyId.value = upPrefs.keyId; upEls.secret.value = upPrefs.secret; upEls.auto.checked = !!upPrefs.auto; upEls.sources.checked = !!upPrefs.sources;
+        function upStatus(msg, bad, alsoBar) { const el = $('up-status'); el.textContent = msg; el.style.color = bad ? '#f87171' : '#9ca3af'; if (alsoBar) setStatus('☁ ' + msg); }
+        function readUpForm() {
+            upPrefs.endpoint = cleanSecret(upEls.endpoint.value).replace(/^https?:\/\//i, '').replace(/\/.*$/, '').trim();
+            upPrefs.bucket = cleanSecret(upEls.bucket.value).trim(); upPrefs.keyId = cleanSecret(upEls.keyId.value).trim(); upPrefs.secret = cleanSecret(upEls.secret.value).trim();
+            upPrefs.auto = upEls.auto.checked; upPrefs.sources = upEls.sources.checked;
+            saveJSON('arenaB2V1', upPrefs);
+        }
+        Object.values(upEls).forEach(el => el.addEventListener('change', readUpForm));
+        const upReady = () => !!(upPrefs.endpoint && upPrefs.bucket && upPrefs.keyId && upPrefs.secret);
+        const upRegion = () => { const m = /^s3\.([a-z0-9-]+)\.backblazeb2\.com$/i.exec(upPrefs.endpoint); return m ? m[1] : null; };
+        const MIME_BY_EXT = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', bmp: 'image/bmp', mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', m4v: 'video/x-m4v', json: 'application/json', txt: 'text/plain' };
+        const mimeFor = name => { const m = /\.([a-z0-9]+)$/i.exec(name); return (m && MIME_BY_EXT[m[1].toLowerCase()]) || 'application/octet-stream'; };
+
+        // One signed PUT. Files up to 1.5 GB are hashed first (always accepted); bigger ones go unsigned-payload.
+        async function b2Put(key, blob, contentType, onProgress) {
+            const region = upRegion();
+            if (!region) throw Object.assign(new Error('The endpoint should look like s3.us-west-004.backblazeb2.com'), { config: true });
+            const host = upPrefs.endpoint;
+            const path = '/' + awsEnc(upPrefs.bucket) + '/' + key.split('/').map(awsEnc).join('/');
+            let payloadHash = 'UNSIGNED-PAYLOAD';
+            if (blob.size <= 1.5 * 1024 * 1024 * 1024) payloadHash = await sigSha(await blob.arrayBuffer());
+            const amz = new Date().toISOString().replace(/[:-]|\.\d{3}/g, '');
+            const auth = await sigV4({ method: 'PUT', path, headers: { host, 'x-amz-content-sha256': payloadHash, 'x-amz-date': amz }, payloadHash, region, keyId: upPrefs.keyId, secret: upPrefs.secret, amzDate: amz });
+            return new Promise((resolve, reject) => {
+                const x = new XMLHttpRequest();
+                x.open('PUT', 'https://' + host + path);
+                x.setRequestHeader('x-amz-date', amz); x.setRequestHeader('x-amz-content-sha256', payloadHash); x.setRequestHeader('Authorization', auth);
+                if (contentType) x.setRequestHeader('Content-Type', contentType);
+                if (onProgress) x.upload.onprogress = e => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
+                x.onload = () => (x.status >= 200 && x.status < 300) ? resolve() : reject(Object.assign(new Error('HTTP ' + x.status), { status: x.status, body: x.responseText || '' }));
+                x.onerror = () => reject(Object.assign(new Error('network'), { network: true }));
+                x.send(blob);
+            });
+        }
+        function upExplain(e) {
+            if (e.config) return e.message;
+            if (e.network) return 'The browser could not reach the bucket. Most often the bucket\'s CORS rule does not allow uploads yet (SETUP.txt, "Allowing uploads"), or the endpoint is wrong.';
+            const code = ((e.body || '').match(/<Code>([^<]+)<\/Code>/) || [])[1] || '';
+            const msg = ((e.body || '').match(/<Message>([^<]*)<\/Message>/) || [])[1] || '';
+            if (/SignatureDoesNotMatch/.test(code)) return 'Backblaze rejected the signature: the applicationKey is probably mistyped, or the endpoint\'s region does not match the bucket\'s.';
+            if (/InvalidAccessKeyId|InvalidAccessKey/.test(code)) return 'Backblaze does not recognise that keyID.';
+            if (/AccessDenied|Unauthorized|NoSuchBucket/.test(code) || e.status === 401 || e.status === 403) return 'The key is not allowed to write to this bucket (' + (code || e.status) + (msg ? ': ' + msg : '') + '). Check the bucket name and that the key has Read and Write access.';
+            return 'Backblaze answered ' + e.status + (code ? ' ' + code : '') + (msg ? ': ' + msg : '') + '.';
+        }
+        // Where the manifest lives inside the bucket (taken from its web address): uploaded files go next to it
+        function manifestKey() {
+            try {
+                const u = new URL(cloudPrefs.url), p = decodeURIComponent(u.pathname), b = upPrefs.bucket;
+                let m = p.match(/^\/file\/([^/]+)\/(.+)$/); if (m && m[1] === b) return m[2];
+                if (u.hostname.toLowerCase().startsWith(b.toLowerCase() + '.')) return p.slice(1);
+                m = p.match(/^\/([^/]+)\/(.+)$/); if (m && m[1] === b) return m[2];
+            } catch (e) {}
+            return null;
+        }
+        function upCandidates() {
+            return [...favorites.values()].filter(f => !f._cloud && f._local && localUrls.has(f._key) && !f.isStream && !f.sprite && !cloudPaths.has(f._local) && !upFailed.has(f._key));
+        }
+        let upBusy = false, upManifestDirty = false;
+        const upFailed = new Set();
+        async function putManifest(mk) {
+            const body = JSON.stringify({ arena: 1, made: new Date().toISOString().slice(0, 19), items: cloudItems }, null);
+            await b2Put(mk, new Blob([body], { type: 'application/json' }), 'application/json');
+        }
+        async function cloudUpload(manual) {
+            if (upBusy) return;
+            if (!upReady()) { if (manual) upStatus('Fill in the endpoint, bucket, keyID and applicationKey first.', true); return; }
+            if (!dirHandle || !favDir) { if (manual) upStatus('Pick your save folder first (📁 Save folder): uploads send the files saved there.', true); return; }
+            if (!cloudPrefs.url) { if (manual) upStatus('Paste your manifest link above and press Load first: uploads go next to it.', true); return; }
+            const mk = manifestKey();
+            if (!mk) { upStatus('The manifest link does not match the bucket name you entered.', true); return; }
+            upBusy = true;
+            try {
+                if (!cloudItems) { await loadCloud(true); if (!cloudItems) { upStatus('Could not read the manifest, so nothing was uploaded.', true); return; } }
+                const base = mk.replace(/[^/]*$/, '');
+                const todo = upCandidates();
+                if (!todo.length && !upManifestDirty) { if (manual) upStatus('✅ Everything in your folder is already in the cloud.'); return; }
+                let done = 0, bad = 0, bytes = 0, lastErr = '';
+                for (const f of todo) {
+                    const n = done + bad + 1;
+                    upStatus(`Uploading ${n}/${todo.length}: ${f._local}`, false, true);
+                    try {
+                        const file = await localFile(f);
+                        let tick = 0;
+                        await b2Put(base + f._local, file, file.type || mimeFor(f._local), pr => { const now = Date.now(); if (now - tick > 400) { tick = now; upStatus(`Uploading ${n}/${todo.length}: ${f._local} (${Math.round(pr * 100)}%)`, false, true); } });
+                        const it = { p: f._local, s: file.size, v: (f.isVideo || /\.(mp4|webm|mov|m4v)$/i.test(f._local)) ? 1 : 0, k: f._key };
+                        if (f._anim) it.a = 1;
+                        if (upPrefs.sources && f.pageUrl) it.g = f.pageUrl;
+                        cloudItems.push(it); cloudPaths.add(f._local); upManifestDirty = true;
+                        bytes += file.size; done++;
+                        refreshSaveBadges();
+                    } catch (e) {
+                        bad++; upFailed.add(f._key); lastErr = upExplain(e);
+                        console.warn('GOONZONE upload failed', f._local, e);
+                        if (e.network || e.config || e.status === 401 || e.status === 403) break;      // same problem for every file: stop instead of hammering
+                    }
+                }
+                if (upManifestDirty) {
+                    try { await putManifest(mk); upManifestDirty = false; }
+                    catch (e) { lastErr = 'Files uploaded but the manifest could not be updated: ' + upExplain(e); }
+                }
+                const mb = (bytes / 1048576).toFixed(bytes > 1e8 ? 0 : 1);
+                upStatus((done ? `✅ ${done} file${done === 1 ? '' : 's'} uploaded (${mb} MB)` : 'Nothing uploaded') + (bad ? `, ${bad} failed` : '') + (lastErr ? '. ' + lastErr : '.'), !!lastErr, true);
+            } finally { upBusy = false; }
+        }
+        $('up-now-btn').addEventListener('click', () => { readUpForm(); upFailed.clear(); cloudUpload(true); });
+        $('up-test-btn').addEventListener('click', async () => {
+            readUpForm();
+            if (!upReady()) { upStatus('Fill in the endpoint, bucket, keyID and applicationKey first.', true); return; }
+            const mk = manifestKey(), base = mk ? mk.replace(/[^/]*$/, '') : 'favorites/';
+            upStatus('Testing…');
+            try { await b2Put(base + '_goonzone-test.txt', new Blob(['upload test ' + new Date().toISOString()], { type: 'text/plain' }), 'text/plain'); upStatus('✅ Upload works. A tiny file "_goonzone-test.txt" now sits in your bucket (harmless, delete it any time).'); }
+            catch (e) { upStatus('⚠ ' + upExplain(e), true); }
+        });
 
         // ================= GOOGLE DRIVE SOURCE =================
         let driveBlobMode = false;                 // set once a background download has worked where a direct load failed
@@ -2016,7 +2488,7 @@
             if (/SERVICE_DISABLED/.test(r) || /has not been used|is disabled/i.test(m)) t = 'The Google Drive API is not enabled for the project this key belongs to. In Google Cloud Console open that same project → APIs & Services → Library → Google Drive API → Enable.' + google;
             else if (/API_KEY_SERVICE_BLOCKED/.test(r) || /are blocked/i.test(m) && !/referer|referrer/i.test(m)) t = "This API key is restricted to other APIs. Edit the key → API restrictions → tick Google Drive API (or temporarily choose 'Don't restrict key'). Changes can take a few minutes." + google;
             else if (/REFERRER|REFERER|IP_ADDRESS|ANDROID|IOS_APP/.test(r) || /referer|referrer/i.test(m)) t = "The key has an application restriction (website / IP / app). Edit the key → Application restrictions → None." + google;
-            else if (/API_KEY_INVALID/.test(r) || /API key not valid/i.test(m)) t = 'Google says this API key is not valid. The key Arena sent is ' + describeKey(drivePrefs.key) + '. Compare that with the key in Google Cloud (Credentials). Easiest fix: use "📱 Copy phone link" on your computer and open that link on the phone.';
+            else if (/API_KEY_INVALID/.test(r) || /API key not valid/i.test(m)) t = 'Google says this API key is not valid. The key GOONZONE sent is ' + describeKey(drivePrefs.key) + '. Compare that with the key in Google Cloud (Credentials). Easiest fix: use "📱 Copy phone link" on your computer and open that link on the phone.';
             else if (status === 400) t = `Google rejected the request. Check the folder link and the ${priv ? 'Client ID' : 'API key'}.` + google;
             else if (status === 401) t = 'Your Google sign-in is missing or expired. Press "Sign in & load" again.';
             else if (status === 403) t = priv ? 'Access denied. The signed-in account can\'t open that folder, or the Drive API isn\'t enabled for your project.' + google
@@ -2171,7 +2643,7 @@
             readDriveForm();
             let base = /^https?:/i.test(location.protocol) ? location.origin + location.pathname : (loadJSON('arenaHostedUrlV1', '') || '');
             if (!base) {
-                base = (prompt('What web address do you open Arena from on your phone? (for example https://yoursite.netlify.app/)', 'https://') || '').trim();
+                base = (prompt('What web address do you open GOONZONE from on your phone? (for example https://yoursite.netlify.app/)', 'https://') || '').trim();
                 if (!/^https?:\/\/.{4,}/i.test(base)) { driveStatus('Cancelled: no web address given.', true); return; }
                 saveJSON('arenaHostedUrlV1', base);
             }
@@ -2267,9 +2739,9 @@
             const b = driveBanner(); b.style.display = 'block';
             if (driveProbing) return;
             driveProbing = true;
-            $('drive-banner-text').textContent = `⚠ ${DRIVE_TRIP} Drive files in a row would not load, so Arena stopped skipping through your pool. Checking why…`;
+            $('drive-banner-text').textContent = `⚠ ${DRIVE_TRIP} Drive files in a row would not load, so GOONZONE stopped skipping through your pool. Checking why…`;
             driveFetchHead(driveMediaUrl(item._gd)).then(r => {
-                $('drive-banner-text').textContent = `⚠ ${DRIVE_TRIP} Drive files in a row would not load, so Arena stopped skipping through your pool. ${driveReasonText(r)}`;
+                $('drive-banner-text').textContent = `⚠ ${DRIVE_TRIP} Drive files in a row would not load, so GOONZONE stopped skipping through your pool. ${driveReasonText(r)}`;
             }).finally(() => { driveProbing = false; });
         }
         function driveStall(cell, pos, item) {
@@ -2317,7 +2789,7 @@
             const L = t => { lines.push(t); out.textContent = lines.join('\n'); };
             try {
                 const priv = drivePrefs.mode === 'oauth';
-                L('Arena Drive diagnostics · ' + new Date().toLocaleString());
+                L('GOONZONE Drive diagnostics · ' + new Date().toLocaleString());
                 L('Browser: ' + navigator.userAgent);
                 L(`Page: ${location.protocol}//${location.host} · online: ${navigator.onLine} · touch screen: ${'ontouchstart' in window}`);
                 const k = drivePrefs.key || '';
@@ -2365,7 +2837,7 @@
                 L('');
                 const n = results.length, A = results.filter(r => r.a === true).length, B = results.filter(r => r.b.ok).length;
                 if (A === n) L('RESULT: every sample loads the normal way. Files fail only for other reasons: tell me which ones.');
-                else if (A === 0 && B === n) L('RESULT: this device blocks the normal way of loading Drive files, but the background download works. Arena now switches to that automatically after the first failure.');
+                else if (A === 0 && B === n) L('RESULT: this device blocks the normal way of loading Drive files, but the background download works. GOONZONE now switches to that automatically after the first failure.');
                 else if (A === 0 && B === 0) L('RESULT: neither method works. The reason is in the lines above (the first FAILED one is usually the cause).');
                 else L(`RESULT: mixed. ${A} of ${n} load normally and ${B} of ${n} download in the background. Check the per-file lines: the failing ones are probably a format this browser cannot show.`);
             } catch (e) { L('Diagnostics stopped: ' + e.message); }
@@ -2669,7 +3141,7 @@
                     return true;
                 } catch (e) { saveWhy.set(f._key, `${host} blocked the download (CORS) or the network failed`); }
             }
-            console.warn('Arena: could not save', f._key, saveWhy.get(f._key));
+            console.warn('GOONZONE: could not save', f._key, saveWhy.get(f._key));
             return false;
         }
 
@@ -2678,10 +3150,10 @@
             const f = favorites.get(key);
             if (!f || f.isStream || f.sprite) return null;
             if (f._cloud) return { cls: 'cloud', text: '☁ Cloud', tip: 'This favorite lives in your cloud bucket and loads from there on any device.' };
-            if (localUrls.has(key)) return { cls: 'ok', text: '💾 Saved', tip: 'This favorite is saved as a file in your folder: it plays even if the original link dies.' };
+            if (localUrls.has(key)) { const inCloud = f._local && cloudPaths.has(f._local); return { cls: 'ok', text: inCloud ? '💾 Saved · ☁ In cloud' : '💾 Saved', tip: 'This favorite is saved as a file in your folder: it plays even if the original link dies.' + (inCloud ? ' It is also in your cloud bucket.' : '') }; }
             if (!FS_OK) return { cls: 'warn', text: '🔗 Link only', tip: 'This browser cannot save files. Use Chrome or Edge, or Export to back up the links.' };
             if (!dirHandle) return { cls: 'warn', text: '⚠ Not saved', tip: 'No save folder is connected, so this favorite is only a link. Click to reconnect / pick the folder.' };
-            if (saveWhy.has(key)) return { cls: 'bad', text: '🔗 Link only', tip: saveWhy.get(key) + '\n\nClick to retry. Or save the file yourself (Open image ↗ → right-click → Save as) and drop it into the folder: Arena re-links it by file name.' };
+            if (saveWhy.has(key)) return { cls: 'bad', text: '🔗 Link only', tip: saveWhy.get(key) + '\n\nClick to retry. Or save the file yourself (Open image ↗ → right-click → Save as) and drop it into the folder: GOONZONE re-links it by file name.' };
             return { cls: 'pend', text: '⏳ Saving…', tip: 'Waiting for the folder sync.' };
         }
         function updateSaveBadge(cell) {
@@ -2726,7 +3198,7 @@
         // Loose files: any image/video you drop into favorites/ (or into the picked folder itself) becomes a favorite automatically
         const MEDIA_FILE_RE = /\.(jpe?g|png|gif|webp|avif|bmp|mp4|webm|mov|m4v)$/i;
         const VIDEO_FILE_RE = /\.(mp4|webm|mov|m4v)$/i;
-        const isArenaName = n => /^[0-9a-f]{6,8}\.[a-z0-9]+$/i.test(n) && /[a-f]/i.test(n.split('.')[0]);      // names Arena itself gives to downloaded favorites
+        const isArenaName = n => /^[0-9a-f]{6,8}\.[a-z0-9]+$/i.test(n) && /[a-f]/i.test(n.split('.')[0]);      // names GOONZONE itself gives to downloaded favorites
         const ignoredLocal = new Set(loadJSON('arenaIgnoredLocalV1', []));
         function ignoreLocal(key) { ignoredLocal.add(key); saveJSON('arenaIgnoredLocalV1', [...ignoredLocal]); }
 
@@ -2770,7 +3242,7 @@
                         if (added >= 1000) { capped = true; return; }
                         if (h.kind === 'directory') { if (!root && depth < 3) await walk(h, root, prefix + name + '/', depth + 1); continue; }      // the picked folder itself is scanned one level only
                         if (!MEDIA_FILE_RE.test(name)) continue;
-                        if (!root && !prefix && isArenaName(name)) continue;                       // Arena's own downloaded copies
+                        if (!root && !prefix && isArenaName(name)) continue;                       // GOONZONE's own downloaded copies
                         const path = prefix + name;
                         const key = 'local:' + (root ? '/' : '') + path;
                         if (known.has((root ? 'root:' : 'fav:') + path) || favorites.has(key) || ignoredLocal.has(key)) continue;
@@ -2798,7 +3270,7 @@
                     if (!gone) { try { await localFile(f); } catch (e) { gone = fileGone(e); } }
                     if (gone) { favorites.delete(key); localUrls.delete(key); removed++; }
                 }
-            } catch (e) { console.warn('Arena folder scan failed', e); }
+            } catch (e) { console.warn('GOONZONE folder scan failed', e); }
             if (capped) setStatus('⚠ folder scan stopped after 1000 loose files');
             if (added || removed || relinked) {
                 saveJSON('arenaFavoritesV1', [...favorites.values()]);
@@ -2854,8 +3326,9 @@
                 setStatus(`📁 ${dirHandle.name}: ${have}/${favorites.size} favorites saved as files` + (why.length ? ` (${why.length} not saved: ${hostTxt}; links kept. Hover for details)` : ''));
                 folderStatus.title = why.map(([k, v]) => `${k}\n  ${v}`).join('\n\n');
                 refreshSaveBadges();
+                if (upPrefs.auto && upReady() && cloudPrefs.url) cloudUpload(false);      // send what was just saved to the bucket
             } catch (e) {
-                console.warn('Arena folder sync failed', e);
+                console.warn('GOONZONE folder sync failed', e);
                 setStatus('⚠ folder sync failed (see console)');
             } finally {
                 syncing = false;
@@ -2887,7 +3360,7 @@
                 if (added || loose) setStatus(`pulled ${added + loose} favorite(s) from the folder`);
                 await syncToFolder(false);
                 return true;
-            } catch (e) { console.warn('Arena folder connect failed', e); setStatus('⚠ could not open folder'); return false; }
+            } catch (e) { console.warn('GOONZONE folder connect failed', e); setStatus('⚠ could not open folder'); return false; }
         }
 
         if (!FS_OK) {
@@ -2916,11 +3389,11 @@
             connectFolder(pendingHandle, true).then(ok => { if (!ok) setStatus('⚠ folder not reconnected: click 📁 Reconnect folder, favorites are not saved to disk until then'); });
         }, true);
 
-        // Dropped a file into the folder while Arena was open? Pick it up when you return to this tab
+        // Dropped a file into the folder while GOONZONE was open? Pick it up when you return to this tab
         window.addEventListener('focus', debounce(() => { if (dirHandle && favDir) scanFolderForNew().then(n => { if (n) folderDirty(); }); }, 600));
 
         // ---------- Purge dead favorites ----------
-        // Loads each link the way Arena itself would (no cross-origin download needed). true = loads, false = failed, null = timed out (can't tell)
+        // Loads each link the way GOONZONE itself would (no cross-origin download needed). true = loads, false = failed, null = timed out (can't tell)
         function probe(url, asVideo) {
             return new Promise(resolve => {
                 let done = false, el = null;
@@ -2955,7 +3428,7 @@
             try {
                 // saved copies must be recognised first, or a favorite that does have a file could look dead
                 if (FS_OK && !dirHandle && pendingHandle) {
-                    if (!(await connectFolder(pendingHandle, true))) { alert('Your save folder is not connected. Reconnect it first (📁 button on the Arena screen) so favorites that have a saved file are not mistaken for dead ones, then try again.'); return; }
+                    if (!(await connectFolder(pendingHandle, true))) { alert('Your save folder is not connected. Reconnect it first (📁 button on the GOONZONE screen) so favorites that have a saved file are not mistaken for dead ones, then try again.'); return; }
                 }
                 if (dirHandle) { await adoptOrphans(); await scanFolderForNew(); }
                 const todo = [...favorites.values()].filter(f => !f._cloud && !f._local && !localUrls.has(f._key) && !f.isStream && !f.sprite && /^https?:/i.test(f.url || ''));
@@ -3004,7 +3477,7 @@
                 const added = mergeFavData(JSON.parse(await file.text()));
                 saveFavorites(); updateStats();
                 alert(`Imported ${added} new favorite(s).`);
-            } catch (e) { alert('That file could not be read as an Arena favorites export.'); }
+            } catch (e) { alert('That file could not be read as a GOONZONE favorites export.'); }
         });
 
         // "Mix favorites into pool" box
@@ -3033,6 +3506,7 @@
         layoutSelect.addEventListener('change', () => {
             prefs.layout = layoutSelect.value;
             if (boards[boardKey()]) { delete boards[boardKey()]; saveBoards(); }      // choosing a layout always gives its default arrangement
+            if (prefs.fitKeep) { prefs.fitKeep = false; savePrefs(); syncFitUi(); }
             syncFreeUi();
             heroTarget = null; heroRR = 0; camRR = 0;
             fitSelect.value = curFit();
@@ -3284,9 +3758,257 @@
         volumeSlider.value = prefs.volume;
         volumeSlider.addEventListener('input', () => {
             prefs.volume = parseFloat(volumeSlider.value);
-            gridContainer.querySelectorAll('video').forEach(v => { v.volume = prefs.volume; });
+            syncSound(); audApplyAll();
             savePrefs();
         });
+        // ---------- AUDIO: library, queue and a mixer (local files, direct links, YouTube embeds) ----------
+        const AUD_RE = /\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|weba)(\?|#|$)/i;
+        const aud = { lib: [], queue: [], qi: -1, players: [], seq: 0, chan: null };
+        let audOpen = false;
+        const audPanel = $('audio-panel'), audBtn = $('aud-btn'), apNote = $('ap-note');
+        const audTrack = id => aud.lib.find(t => t.id === id) || null;
+        const audSay = m => { apNote.textContent = m || ''; };
+        const fmtT = x => (isFinite(x) && x > 0) ? Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0') : '0:00';
+        function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+        function audSave() {
+            const keep = aud.lib.filter(t => t.kind !== 'file');
+            saveJSON('arenaAudioV1', { lib: keep.map(t => ({ id: t.id, title: t.title, kind: t.kind, src: t.src, yt: t.yt })), queue: aud.queue.filter(id => { const t = audTrack(id); return t && t.kind !== 'file'; }) });
+        }
+        (function audLoad() {
+            const d = loadJSON('arenaAudioV1', null); if (!d || !Array.isArray(d.lib)) return;
+            aud.lib = d.lib.filter(t => t && t.id && t.src); aud.queue = (d.queue || []).filter(id => audTrack(id));
+        })();
+        function audNewId() { return 't' + Date.now().toString(36) + (++aud.seq); }
+        const ytIdOf = u => { const m = String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/|v\/)|youtube-nocookie\.com\/embed\/)([\w-]{11})/); return m ? m[1] : null; };
+        function audAddUrl(text) {
+            text = (text || '').trim(); if (!text) return;
+            if (!/^https?:\/\//i.test(text)) { audSay('Paste a full link starting with http(s)://'); return; }
+            const yt = ytIdOf(text);
+            if (aud.lib.some(t => (yt && t.yt === yt) || (!yt && t.src === text))) { audSay('Already in the library'); return; }
+            let tr;
+            if (yt) {
+                tr = { id: audNewId(), kind: 'yt', yt, src: 'https://www.youtube.com/watch?v=' + yt, title: 'YouTube ' + yt };
+                fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(tr.src)).then(r => r.json()).then(j => { if (j && j.title) { tr.title = j.title; audSave(); audRender(); } }).catch(() => {});
+            } else {
+                let nm = text; try { nm = decodeURIComponent(new URL(text).pathname.split('/').pop() || text); } catch (e) {}
+                tr = { id: audNewId(), kind: 'url', src: text, title: nm.replace(AUD_RE, '').replace(/\.\w{2,4}$/, '') || text };
+                audSay(AUD_RE.test(text) ? '' : "That link doesn't end in an audio file name: I'll try it anyway");
+            }
+            aud.lib.push(tr); audSave(); audRender(); $('ap-url').value = '';
+        }
+        function audAddFiles(files) {
+            let n = 0;
+            [...files].forEach(f => {
+                if (!(/^audio\//.test(f.type) || AUD_RE.test(f.name))) return;
+                aud.lib.push({ id: audNewId(), kind: 'file', src: URL.createObjectURL(f), title: f.name.replace(/\.\w{2,5}$/, '') }); n++;
+            });
+            audSay(n ? '' : 'No audio files in that selection');
+            audSave(); audRender();
+        }
+
+        // YouTube's official embed player, loaded only when a YouTube track is first played
+        let ytQ = null;
+        function ytReady(cb) {
+            if (window.YT && YT.Player) { cb(); return; }
+            (ytQ = ytQ || []).push(cb);
+            if (!document.getElementById('yt-api')) {
+                const sc = document.createElement('script'); sc.id = 'yt-api'; sc.src = 'https://www.youtube.com/iframe_api';
+                sc.onerror = () => { audSay("Couldn't reach YouTube (offline or blocked)"); };
+                window.onYouTubeIframeAPIReady = () => { const q = ytQ; ytQ = null; (q || []).forEach(f => f()); };
+                document.head.appendChild(sc);
+            }
+        }
+        function audStateOf(p, st) { p.state = st; audUpdateUi(p); }
+        function audMakePlayer(track, chan) {
+            const p = { id: ++aud.seq, track, chan: !!chan, vol: 1, muted: false, loop: false, state: 'loading', impl: null, ready: false, dead: false, ui: null };
+            aud.players.push(p);
+            if (track.kind === 'yt') {
+                ytReady(() => {
+                    if (p.dead) return;
+                    const host = el('div'); $('aud-yt').appendChild(host); p.host = host;
+                    p.impl = new YT.Player(host, { width: 220, height: 124, videoId: track.yt, playerVars: { playsinline: 1, controls: 0, rel: 0 }, events: {
+                        onReady: e => { p.ready = true; audApply(p); try { e.target.playVideo(); } catch (x) {} },
+                        onStateChange: e => { if (p.dead) return; const s = e.data; if (s === 1) audStateOf(p, 'playing'); else if (s === 2) audStateOf(p, 'paused'); else if (s === 0) audEnded(p); },
+                        onError: e => { audSay(e.data === 101 || e.data === 150 ? 'That YouTube video does not allow embedding' : "YouTube couldn't play that one"); audStop(p, true); }
+                    } });
+                });
+                setTimeout(() => { if (!p.dead && p.state === 'loading') { audStateOf(p, 'paused'); audSay('If nothing plays, press ▶ on the row (the browser blocked autoplay)'); } }, 6000);
+            } else {
+                const a = new Audio(); p.impl = a; a.preload = 'auto'; a.src = track.src;
+                a.addEventListener('playing', () => audStateOf(p, 'playing'));
+                a.addEventListener('pause', () => { if (!a.ended) audStateOf(p, 'paused'); });
+                a.addEventListener('ended', () => audEnded(p));
+                a.addEventListener('error', () => { audSay("Couldn't play “" + track.title + "”" + (track.kind === 'url' ? ' (the site may block it, or it is not a direct audio link)' : '')); audStop(p, true); });
+                p.ready = true; audApply(p);
+                a.play().catch(() => audStateOf(p, 'paused'));
+            }
+            audRender(); return p;
+        }
+        function audApply(p) {
+            if (!p.impl || !p.ready || p.dead) return;
+            const v = Math.min(1, prefs.volume * p.vol);
+            try {
+                if (p.track.kind === 'yt') { p.impl.setVolume(Math.round(v * 100)); p.muted ? p.impl.mute() : p.impl.unMute(); }
+                else { p.impl.volume = v; p.impl.muted = p.muted; }
+            } catch (e) {}
+        }
+        function audApplyAll() { aud.players.forEach(audApply); }
+        function audPlayPause(p) {
+            if (!p.impl || !p.ready) return;
+            try {
+                if (p.track.kind === 'yt') { if (p.state === 'playing') p.impl.pauseVideo(); else p.impl.playVideo(); }
+                else if (p.impl.paused) p.impl.play().catch(() => {}); else p.impl.pause();
+            } catch (e) {}
+        }
+        function audSeek(p, frac) {
+            try {
+                if (p.track.kind === 'yt') { const d = p.impl.getDuration(); if (d) p.impl.seekTo(d * frac, true); }
+                else if (p.impl.duration) p.impl.currentTime = p.impl.duration * frac;
+            } catch (e) {}
+        }
+        function audTimes(p) {
+            try { if (p.track.kind === 'yt') return p.ready ? [p.impl.getCurrentTime() || 0, p.impl.getDuration() || 0] : [0, 0]; return [p.impl.currentTime || 0, p.impl.duration || 0]; } catch (e) { return [0, 0]; }
+        }
+        function audStop(p, errored) {
+            if (p.dead) return;
+            p.dead = true;
+            aud.players = aud.players.filter(x => x !== p);
+            try { if (p.track.kind === 'yt') { if (p.impl && p.impl.destroy) p.impl.destroy(); } else if (p.impl) { p.impl.pause(); p.impl.removeAttribute('src'); p.impl.load(); } } catch (e) {}
+            if (p.host && p.host.parentNode) p.host.remove();
+            if (p.chan) { aud.chan = null; if (errored) { if (aud.qi + 1 < aud.queue.length) { audQueuePlay(aud.qi + 1); return; } aud.qi = -1; } }
+            audRender();
+        }
+        function audEnded(p) {
+            if (p.dead) return;
+            if (p.loop) { try { if (p.track.kind === 'yt') { p.impl.seekTo(0, true); p.impl.playVideo(); } else { p.impl.currentTime = 0; p.impl.play().catch(() => {}); } } catch (e) {} return; }
+            if (p.chan) audQueueNext(); else audStop(p);
+        }
+        // The queue plays one track after another on its own channel; "▶ now" on a library track starts an extra, separate one
+        function audQueuePlay(i) {
+            if (aud.chan) { const c = aud.chan; aud.chan = null; c.chan = false; audStop(c); }
+            while (i >= 0 && i < aud.queue.length && !audTrack(aud.queue[i])) aud.queue.splice(i, 1);
+            if (i < 0 || i >= aud.queue.length) { aud.qi = -1; audRender(); return; }
+            aud.qi = i; aud.chan = audMakePlayer(audTrack(aud.queue[i]), true); audRender();
+        }
+        function audQueueNext() { if (aud.qi + 1 < aud.queue.length) audQueuePlay(aud.qi + 1); else { if (aud.chan) { const c = aud.chan; c.chan = false; aud.chan = null; audStop(c); } aud.qi = -1; audRender(); } }
+        function audQueuePrev() { if (aud.chan && audTimes(aud.chan)[0] > 3) { audSeek(aud.chan, 0); return; } if (aud.queue.length) audQueuePlay(Math.max(0, aud.qi - 1)); }
+        function audQueueRemove(i) {
+            const wasCur = i === aud.qi;
+            aud.queue.splice(i, 1);
+            if (wasCur) { audQueuePlay(i); return; }
+            if (i < aud.qi) aud.qi--;
+            audSave(); audRender();
+        }
+        function audQueueMove(i, d) {
+            const j = i + d; if (j < 0 || j >= aud.queue.length) return;
+            [aud.queue[i], aud.queue[j]] = [aud.queue[j], aud.queue[i]];
+            if (aud.qi === i) aud.qi = j; else if (aud.qi === j) aud.qi = i;
+            audSave(); audRender();
+        }
+        function audRemoveTrack(id) {
+            aud.players.filter(p => p.track.id === id).forEach(p => { if (p.chan) { p.chan = false; aud.chan = null; aud.qi = -1; } audStop(p); });
+            const qi0 = aud.qi >= 0 ? aud.queue[aud.qi] : null;
+            aud.queue = aud.queue.filter(x => x !== id); aud.qi = qi0 && aud.chan ? aud.queue.indexOf(qi0) : -1;
+            const t = audTrack(id); if (t && t.kind === 'file') { try { URL.revokeObjectURL(t.src); } catch (e) {} }
+            aud.lib = aud.lib.filter(x => x.id !== id); audSave(); audRender();
+        }
+
+        // ---- drawing
+        function audRender() {
+            if (!audOpen) return;
+            const mixer = $('ap-mixer'); mixer.innerHTML = '';
+            if (!aud.players.length) mixer.appendChild(el('div', 'ap-empty', 'Nothing playing. Press ▶ on a library track (plays alongside anything else), or add tracks to the queue.'));
+            aud.players.forEach(p => {
+                const box = el('div', 'ap-pl'), top = el('div', 'top');
+                const pp = el('button', null, '⏯'); pp.title = 'Play / pause'; pp.onclick = () => audPlayPause(p);
+                const nm = el('span', 'nm', p.track.title); nm.title = p.track.title;
+                const bd = el('span', 'bd', p.chan ? 'queue' : p.track.kind === 'yt' ? 'YouTube' : p.track.kind === 'file' ? 'file' : 'link');
+                const lp = el('button', p.loop ? 'on' : '', '🔁'); lp.title = 'Repeat this track'; lp.onclick = () => { p.loop = !p.loop; lp.classList.toggle('on', p.loop); };
+                const mu = el('button', p.muted ? 'on' : '', p.muted ? '🔇' : '🔊'); mu.title = 'Mute this track'; mu.onclick = () => { p.muted = !p.muted; mu.textContent = p.muted ? '🔇' : '🔊'; mu.classList.toggle('on', p.muted); audApply(p); };
+                const st = el('button', null, '■'); st.title = 'Stop'; st.onclick = () => { if (p.chan) { aud.qi = -1; p.chan = false; aud.chan = null; } audStop(p); };
+                top.append(pp, nm, bd, lp, mu, st);
+                const sub = el('div', 'sub');
+                const seek = el('input', 'seek'); seek.type = 'range'; seek.min = 0; seek.max = 1000; seek.value = 0;
+                seek.oninput = () => { p.seeking = true; audSeek(p, seek.value / 1000); }; seek.onchange = () => { p.seeking = false; };
+                const tm = el('span', null, '0:00 / 0:00');
+                const vol = el('input', 'vol'); vol.type = 'range'; vol.min = 0; vol.max = 1; vol.step = 0.02; vol.value = p.vol; vol.title = 'Volume for this track';
+                vol.oninput = () => { p.vol = +vol.value; audApply(p); };
+                sub.append(seek, tm, vol);
+                box.append(top, sub); mixer.appendChild(box);
+                p.ui = { pp, seek, tm };
+                audUpdateUi(p);
+            });
+            // queue
+            const q = $('ap-queue'); q.innerHTML = '';
+            if (!aud.queue.length) q.appendChild(el('div', 'ap-empty', 'Empty. Use ＋ on a library track to line it up.'));
+            aud.queue.forEach((id, i) => {
+                const t = audTrack(id); if (!t) return;
+                const r = el('div', 'ap-row' + (i === aud.qi ? ' cur' : '') + (aud.qi >= 0 && i < aud.qi ? ' done' : ''));
+                const nm = el('span', 'nm', (i === aud.qi ? '♪ ' : (i + 1) + '. ') + t.title); nm.title = t.title;
+                const go = el('button', null, '▶'); go.title = 'Play from here'; go.onclick = () => audQueuePlay(i);
+                const up = el('button', null, '▲'); up.onclick = () => audQueueMove(i, -1);
+                const dn = el('button', null, '▼'); dn.onclick = () => audQueueMove(i, 1);
+                const rm = el('button', null, '✕'); rm.title = 'Remove from the queue'; rm.onclick = () => audQueueRemove(i);
+                r.append(nm, go, up, dn, rm); q.appendChild(r);
+            });
+            // library
+            const lib = $('ap-lib'); lib.innerHTML = '';
+            const f = $('ap-filter').value.trim().toLowerCase();
+            const list = aud.lib.filter(t => !f || t.title.toLowerCase().includes(f));
+            if (!list.length) lib.appendChild(el('div', 'ap-empty', aud.lib.length ? 'No matches.' : 'Add audio files above, or paste a YouTube or .mp3 link.'));
+            list.forEach(t => {
+                const r = el('div', 'ap-row');
+                const nm = el('span', 'nm', t.title); nm.title = t.title;
+                const bd = el('span', 'bd', t.kind === 'yt' ? 'YouTube' : t.kind === 'file' ? 'file' : 'link');
+                const go = el('button', null, '▶'); go.title = 'Play now (alongside anything already playing)'; go.onclick = () => audMakePlayer(t, false);
+                const ad = el('button', null, '＋'); ad.title = 'Add to the queue'; ad.onclick = () => { aud.queue.push(t.id); audSave(); audRender(); };
+                const rm = el('button', null, '✕'); rm.title = 'Remove from the library'; rm.onclick = () => audRemoveTrack(t.id);
+                r.append(nm, bd, go, ad, rm); lib.appendChild(r);
+            });
+            $('ap-qplay').textContent = aud.chan && aud.chan.state === 'playing' ? '⏸' : '▶';
+        }
+        function audUpdateUi(p) {
+            if (!p.ui) return;
+            p.ui.pp.textContent = p.state === 'playing' ? '⏸' : '▶';
+            if (p.chan) $('ap-qplay').textContent = p.state === 'playing' ? '⏸' : '▶';
+        }
+        setInterval(() => {
+            if (!audOpen) return;
+            aud.players.forEach(p => {
+                if (!p.ui) return;
+                const [t, d] = audTimes(p);
+                p.ui.tm.textContent = fmtT(t) + ' / ' + fmtT(d);
+                if (!p.seeking && d) p.ui.seek.value = Math.round(t / d * 1000);
+            });
+        }, 400);
+        function setAudio(open) {
+            audOpen = open; audPanel.classList.toggle('open', open); audBtn.classList.toggle('on', open);
+            if (open) { if (typeof pickerOpen !== 'undefined' && pickerOpen) setPicker(false); audSay(''); audRender(); }
+        }
+        audBtn.addEventListener('click', () => setAudio(!audOpen));
+        $('ap-close').addEventListener('click', () => setAudio(false));
+        $('ap-stopall').addEventListener('click', () => { aud.qi = -1; if (aud.chan) aud.chan.chan = false; aud.chan = null; aud.players.slice().forEach(p => audStop(p)); audRender(); });
+        $('ap-files').addEventListener('change', e => { audAddFiles(e.target.files); e.target.value = ''; });
+        $('ap-url-add').addEventListener('click', () => audAddUrl($('ap-url').value));
+        $('ap-url').addEventListener('keydown', e => { if (e.key === 'Enter') audAddUrl($('ap-url').value); e.stopPropagation(); });
+        $('ap-filter').addEventListener('input', debounce(audRender, 120));
+        $('ap-qprev').addEventListener('click', audQueuePrev);
+        $('ap-qnext').addEventListener('click', () => { if (aud.queue.length) { if (aud.qi < 0) audQueuePlay(0); else audQueueNext(); } });
+        $('ap-qplay').addEventListener('click', () => { if (aud.chan) audPlayPause(aud.chan); else if (aud.queue.length) audQueuePlay(Math.max(0, aud.qi)); });
+        $('ap-qshuf').addEventListener('click', () => {
+            const from = aud.qi >= 0 ? aud.qi + 1 : 0, rest = aud.queue.slice(from);
+            for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+            aud.queue = aud.queue.slice(0, from).concat(rest); audSave(); audRender();
+        });
+        $('ap-qclear').addEventListener('click', () => { if (aud.chan) { const c = aud.chan; c.chan = false; aud.chan = null; audStop(c); } aud.queue = []; aud.qi = -1; audSave(); audRender(); });
+        // drop audio files anywhere on the wall to add them to the library
+        arenaScreen.addEventListener('dragover', e => { if (e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files')) e.preventDefault(); });
+        arenaScreen.addEventListener('drop', e => {
+            const fs = [...((e.dataTransfer && e.dataTransfer.files) || [])].filter(f => /^audio\//.test(f.type) || AUD_RE.test(f.name));
+            if (!fs.length) return;
+            e.preventDefault(); audAddFiles(fs); setAudio(true);
+        });
+
         // ---------- VIDEO / STREAM PICKER ----------
         const pickerEl = $('picker'), pickBtn = $('pick-btn'), pkTarget = $('pk-target'), pkKind = $('pk-kind'), pkFilter = $('pk-filter'), pkList = $('pk-list'), pkNote = $('pk-note');
 
@@ -3470,7 +4192,9 @@
         window.addEventListener('keydown', e => {
             if (arenaScreen.style.display !== 'block') return;
             if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ''))) return;
+            if (e.key === 'Escape' && audOpen) { setAudio(false); return; }
             if (e.key === 'Escape' && pickerOpen) { setPicker(false); return; }
+            if ((e.key === 'a' || e.key === 'A') && !e.ctrlKey && !e.metaKey && !e.altKey) { setAudio(!audOpen); return; }
             if ((e.key === 'h' || e.key === 'H') && !e.ctrlKey && !e.metaKey && !e.altKey) { setControlsHidden(!controlsBar.classList.contains('hidden')); return; }
             if ((e.key === 'v' || e.key === 'V') && !e.ctrlKey && !e.metaKey && !e.altKey) { setPicker(!pickerOpen); return; }
             if (comic.on) {
