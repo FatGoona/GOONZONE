@@ -208,6 +208,18 @@
         .ap-pl .vol { width:70px; }
         .ap-pl button.on { background:#f59e0b; border-color:#f59e0b; color:#000; }
         #aud-yt { position:fixed; right:0; bottom:0; width:220px; height:124px; opacity:.01; pointer-events:none; z-index:-1; overflow:hidden; }
+        /* ---- front page how-tos ---- */
+        details.howto { margin-top:10px; border:1px solid #1e3a5f; background:#0a1220; border-radius:8px; padding:0; }
+        details.howto > summary { cursor:pointer; padding:8px 12px; color:#60a5fa; font-weight:600; font-size:.82rem; list-style:none; }
+        details.howto > summary::-webkit-details-marker { display:none; }
+        details.howto[open] > summary { border-bottom:1px solid #1e3a5f; }
+        details.howto > :not(summary) { margin-left:12px; margin-right:12px; }
+        details.howto > :last-child { margin-bottom:12px; }
+        details.howto ol, details.howto ul { padding-left:20px; font-size:.78rem; color:#cbd5e1; line-height:1.5; margin:8px 12px; }
+        details.howto b { color:#e5e7eb; }
+        details.howto .tools { font-size:.78rem; margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+        a.tool-bm { display:inline-block; background:#1d4ed8; color:#fff; padding:5px 11px; border-radius:6px; text-decoration:none; cursor:grab; font-size:.78rem; }
+        #enter-empty-btn { background:#16a34a; border-color:#16a34a; color:#fff; font-weight:600; }
     </style>
 </head>
 <body>
@@ -217,6 +229,7 @@
             <h1>GOONZONE</h1>
             <div id="stats"></div>
             <div id="btn-row">
+                <button id="enter-empty-btn" title="Open the arena with nothing loaded yet (all the controls and options are in there)">▶ Open GOONZONE (empty)</button>
                 <button id="back-btn" class="secondary">Back to GOONZONE</button>
                 <button id="setup-favs-btn" class="secondary">★ View Favorites</button>
                 <button id="clear-btn" class="secondary">Clear filtered-out history</button>
@@ -227,6 +240,29 @@
         <div id="error-msg"></div>
 
         <div id="setup-grid">
+            <div class="panel" id="folder-box">
+                <h2 style="color:#22c55e;">📁 Save folder</h2>
+                <div class="hint">Your favorites (and a saved copy of each file) live in a folder on this computer. Connect it here on a new computer and everything you saved comes back.</div>
+                <div class="btn-row">
+                    <button id="setup-folder-btn">📁 Connect a folder</button>
+                    <button id="setup-folder-sync" class="secondary" style="display:none">🔄 Sync now</button>
+                </div>
+                <div id="setup-folder-status" class="hint"></div>
+                <details class="howto"><summary>📘 How to use this</summary>
+                    <ol>
+                        <li><b>Press Connect a folder</b> and pick the folder you keep your GOONZONE saves in (or an empty one to start fresh). The browser asks once for permission to read and write it.</li>
+                        <li><b>New computer?</b> Get the same folder onto it first (a synced folder such as OneDrive, Dropbox or Google Drive, or copy it on a USB stick), then connect that folder here. Your favorites, filtered-out history and settings load from it.</li>
+                        <li>From then on favorites are saved into it automatically. After the browser restarts, your first click anywhere asks to reconnect; or press the button again.</li>
+                    </ol>
+                    <b>What is inside the folder</b>
+                    <ul>
+                        <li><code>arena-favorites.json</code> and <code>arena-session.json</code>: your favorites list and filtered-out history</li>
+                        <li><code>favorites/</code>: the saved picture and video files themselves</li>
+                    </ul>
+                    <div class="hint">Needs Chrome or Edge on a computer. The browser cannot reach the folder from a phone; use Cloud favorites below for that.</div>
+                </details>
+            </div>
+
             <div class="panel" id="pool-box">
                 <h2>🖼 Media pool</h2>
                 <div class="hint">Paste copied page HTML. Every image, GIF and video on it is added and shuffled.</div>
@@ -235,6 +271,23 @@
                     <button id="load-btn">Add to Pool &amp; Shuffle</button>
                 </div>
                 <div id="batch-list"></div>
+                <details class="howto"><summary>📘 How to use this</summary>
+                    <ol>
+                        <li>Open a page you want pictures and videos from (a gallery, a thread, a board).</li>
+                        <li>Press the <b>Copy Body</b> bookmark (below). Or right-click the page → Inspect → right-click the <code>&lt;body&gt;</code> line → Copy → Copy outerHTML.</li>
+                        <li>Come back here, paste into the box, press <b>Add to Pool &amp; Shuffle</b>. The arena opens.</li>
+                        <li>Do it again for more pages: each paste is a batch, listed above, and you can remove one batch without touching the rest.</li>
+                    </ol>
+                    <b>Quicker options</b>
+                    <ul>
+                        <li><b>Grab media links</b> copies only the picture and video links of a page. Paste that list into the same box.</li>
+                        <li>The <b>Send to Arena</b> browser extension (folder <code>send-to-goonzone</code>) lets you right-click any picture or video and have it appear in the arena.</li>
+                    </ul>
+                    <div class="tools"><b>Tools:</b> drag to your bookmarks bar
+                        <a class="tool-bm" data-tool="copyBody" href="#">⧉ Copy Body</a>
+                        <a class="tool-bm" data-tool="grabLinks" href="#">🖼 Grab media links</a>
+                    </div>
+                </details>
             </div>
 
             <div class="panel" id="stream-box">
@@ -245,6 +298,21 @@
                     <button id="stream-add-btn" class="secondary">Add streams to pool</button>
                     <button id="stream-watch-btn">📡 Watch streams only</button>
                 </div>
+                <details class="howto"><summary>📘 How to use this</summary>
+                    <ol>
+                        <li>Open the stream or video page in your browser and press the <b>Copy stream line</b> bookmark (below). It copies <code>Title | link</code>.</li>
+                        <li>Paste one line per stream into the box. Titles are optional: a bare link works.</li>
+                        <li><b>Add streams to pool</b> mixes them in with your pictures. They sit in the cam spots (the "Streams in cam spots only" box in the arena controls changes that). <b>Watch streams only</b> shows nothing else.</li>
+                    </ol>
+                    <b>What links work</b>
+                    <ul>
+                        <li>YouTube, Twitch, Kick and Chaturbate pages: turned into their embedded players</li>
+                        <li>HLS (<code>.m3u8</code>), direct video files and MJPEG: played natively</li>
+                        <li>Anything else: shown as an embedded page. Some sites refuse to be embedded; if a tile stays blank, that is why.</li>
+                    </ul>
+                    <div class="hint">In the arena, ✂ Crop / zoom on a stream tile trims away page chrome around the video.</div>
+                    <div class="tools"><b>Tools:</b> <a class="tool-bm" data-tool="streamLine" href="#">📡 Copy stream line</a></div>
+                </details>
                 <div class="sub">
                     <h2 style="color:#ef4444;">🔎 Chaturbate search / tag page</h2>
                     <div class="hint">Open the search page, copy its HTML (Copy Body), paste it here. Every room on the page is added.</div>
@@ -280,6 +348,17 @@
                     </div>
                     <div id="up-status" class="hint"></div>
                 </details>
+                <details class="howto"><summary>📘 How to use this</summary>
+                    <b>Using it</b>
+                    <ol>
+                        <li>Paste the manifest link (see setup below) and press <b>Load cloud favorites</b>. They join your pool, marked with a cloud badge, on every device that has the link.</li>
+                        <li><b>Remove cloud favorites</b> forgets the link here and takes them out of the pool; nothing in the bucket is deleted.</li>
+                        <li>New files you add to the bucket appear the next time GOONZONE opens (or press Load again).</li>
+                    </ol>
+                    <b>Tools</b>
+                    <div class="tools"><button class="secondary" data-dl="make_manifest.py">⬇ make_manifest.py</button> <button class="secondary" data-dl="SETUP.txt">⬇ SETUP.txt (step by step)</button></div>
+                    <div class="hint">make_manifest.py needs Python 3 and nothing else: <code>py make_manifest.py "C:\path\to\your save folder"</code> in a normal command window (not inside the Python prompt). It writes a <code>m-….json</code> beside your files. Upload the <code>favorites</code> folder and that json to the bucket (rclone handles big uploads; the website limits files to 500 MB).</div>
+                </details>
                 <details><summary>How to set this up (one time)</summary>
                     <ol>
                         <li>Create a free Backblaze B2 bucket (public), add the CORS rule, upload your <code>favorites</code> folder. The step-by-step is in <code>SETUP.txt</code>.</li>
@@ -308,6 +387,15 @@
                     <button id="drive-link-btn" class="secondary" title="Copies a link that fills in these settings on another device, so you never have to type the key on a phone">📱 Copy phone link</button>
                 </div>
                 <div id="drive-status"></div>
+                <details class="howto"><summary>📘 How to use this</summary>
+                    <ol>
+                        <li>Pick a mode: <b>API key</b> (folder shared with "Anyone with the link") or <b>Private</b> (sign in with Google).</li>
+                        <li>Paste one or more folder links (one per line), then press <b>Load folder(s)</b>. Pictures and videos in it, and in its sub-folders if ticked, join your pool.</li>
+                        <li>If something will not play, press <b>Diagnose media loading</b>: it tests a few files and shows exactly what Google answers.</li>
+                        <li><b>Copy phone link</b> makes a link that fills these settings in on your phone, so you never type the key there.</li>
+                    </ol>
+                    <div class="hint">One-time setup of the key is in the next section.</div>
+                </details>
                 <details id="drive-help">
                     <summary>How to set this up (one time)</summary>
                     <b>Everyone: get a key</b>
@@ -342,6 +430,14 @@
                 </div>
                 <div style="color:#6b7280;font-size:.72rem;margin-top:8px;">…or drop images / a .cbz here</div>
                 <div id="comic-status"></div>
+                <details class="howto"><summary>📘 How to use this</summary>
+                    <ol>
+                        <li>Get the comic in: <b>Open images…</b> (pick the page images), <b>Open folder…</b>, <b>Open .cbz / .zip…</b>, or drop them on this box. Or paste a gallery page's HTML above (use the Copy Body bookmark from Media pool) and press <b>Read pasted HTML</b>.</li>
+                        <li>The comic opens in the spotlight and the rest of the screen stays your normal arena.</li>
+                        <li>Turn pages with ◀ ▶ in the arena, the arrow keys, or by tapping the page (left third goes back). Click the page counter to jump.</li>
+                        <li>Comics you open are kept on the shelf below so you can come back to them.</li>
+                    </ol>
+                </details>
                 <div id="shelf"></div>
                 <input type="file" id="comic-files" accept="image/*" multiple hidden>
                 <input type="file" id="comic-folder" webkitdirectory hidden>
@@ -2197,6 +2293,7 @@
         // Leave the setup page and show the arena with whatever was just added to the pool
         function enterArenaAfterLoad() {
             backBtn.style.display = 'inline-block';
+            $('enter-empty-btn').style.display = 'none';
             setupScreen.style.display = 'none';
             arenaScreen.style.display = 'block';
 
@@ -3198,6 +3295,7 @@
         // Loose files: any image/video you drop into favorites/ (or into the picked folder itself) becomes a favorite automatically
         const MEDIA_FILE_RE = /\.(jpe?g|png|gif|webp|avif|bmp|mp4|webm|mov|m4v)$/i;
         const VIDEO_FILE_RE = /\.(mp4|webm|mov|m4v)$/i;
+        const AUDIO_FILE_RE = /\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|weba)$/i;      // audio-only files go to the audio library, not the media wall
         const isArenaName = n => /^[0-9a-f]{6,8}\.[a-z0-9]+$/i.test(n) && /[a-f]/i.test(n.split('.')[0]);      // names GOONZONE itself gives to downloaded favorites
         const ignoredLocal = new Set(loadJSON('arenaIgnoredLocalV1', []));
         function ignoreLocal(key) { ignoredLocal.add(key); saveJSON('arenaIgnoredLocalV1', [...ignoredLocal]); }
@@ -3222,6 +3320,7 @@
         async function scanFolderForNew() {
             if (!favDir || !dirHandle) return 0;
             let added = 0, removed = 0, capped = false, relinked = 0;
+            const audSeen = new Set(); let audChanged = false;
             try {
                 const known = new Set([...favorites.values()].filter(f => f._local).map(f => (f._ldir === 'root' ? 'root:' : 'fav:') + f._local));
                 // link-only favorites, by the file name in their link: a file you saved yourself under that name is re-linked instead of added twice
@@ -3241,6 +3340,12 @@
                     for await (const [name, h] of dir.entries()) {
                         if (added >= 1000) { capped = true; return; }
                         if (h.kind === 'directory') { if (!root && depth < 3) await walk(h, root, prefix + name + '/', depth + 1); continue; }      // the picked folder itself is scanned one level only
+                        if (AUDIO_FILE_RE.test(name)) {
+                            const akey = 'local:' + (root ? '/' : '') + prefix + name;
+                            audSeen.add(akey);
+                            try { if (audFolderAdd(akey, name, h)) audChanged = true; } catch (e) {}
+                            continue;
+                        }
                         if (!MEDIA_FILE_RE.test(name)) continue;
                         if (!root && !prefix && isArenaName(name)) continue;                       // GOONZONE's own downloaded copies
                         const path = prefix + name;
@@ -3263,6 +3368,8 @@
                 };
                 await walk(favDir, false, '', 0);
                 await walk(dirHandle, true, '', 0);
+                if (!capped) { try { if (audFolderPrune(audSeen)) audChanged = true; } catch (e) {} }
+                if (audChanged) { try { audSave(); audRender(); } catch (e) {} }
                 // a loose file that was deleted from the folder: drop its favorite
                 for (const [key, f] of [...favorites]) {
                     if (!key.startsWith('local:')) continue;
@@ -3796,6 +3903,23 @@
             }
             aud.lib.push(tr); audSave(); audRender(); $('ap-url').value = '';
         }
+        // audio-only files found in the save folder (favorites/ or the folder itself) appear in the library by themselves; they are re-read from the folder each time, never stored
+        function audFolderAdd(key, name, handle) {
+            if (aud.lib.some(t => t.fkey === key)) return false;
+            handle.getFile().then(f => {
+                if (aud.lib.some(t => t.fkey === key)) return;
+                aud.lib.push({ id: audNewId(), kind: 'file', fkey: key, src: URL.createObjectURL(f), title: name.replace(/\.\w{2,5}$/, '') });
+                audSave(); audRender();
+            }).catch(() => {});
+            return false;
+        }
+        function audFolderPrune(seen) {
+            const gone = aud.lib.filter(t => t.fkey && !seen.has(t.fkey));
+            if (!gone.length) return false;
+            const ids = new Set(gone.map(t => t.id));
+            aud.lib = aud.lib.filter(t => !ids.has(t.id)); aud.queue = aud.queue.filter(id => !ids.has(id));
+            return true;
+        }
         function audAddFiles(files) {
             let n = 0;
             [...files].forEach(f => {
@@ -4008,6 +4132,114 @@
             if (!fs.length) return;
             e.preventDefault(); audAddFiles(fs); setAudio(true);
         });
+
+        // ---------- FRONT PAGE: connect a folder, open the arena empty, how-to tools, and "Send to Arena" from the browser ----------
+        const CLOUD_TOOLS = {"make_manifest.py": "#!/usr/bin/env python3\n\"\"\"Arena cloud manifest builder (Phase 1).\n\nReads your Arena save folder (the one that holds favorites/ and arena-favorites.json)\nand writes a manifest listing every image/video in favorites/, so Arena can show them\nfrom a cloud bucket on any device.\n\nUsage:\n    python make_manifest.py \"D:\\\\Arena\"                 # writes D:\\\\Arena\\\\favorites\\\\m-<random>.json\n    python make_manifest.py \"D:\\\\Arena\" --no-sources    # leave out the original page links\nThen upload favorites/ (media + the manifest) to your bucket, see SETUP.txt.\n\"\"\"\nimport argparse, json, os, re, secrets, sys, time\n\nMEDIA = re.compile(r'\\.(jpe?g|png|gif|webp|avif|bmp|mp4|webm|mov|m4v)$', re.I)\nVIDEO = re.compile(r'\\.(mp4|webm|mov|m4v)$', re.I)\n\ndef hash_key(s):\n    \"\"\"Same hash Arena uses to name saved files (djb2 over UTF-16 code units).\"\"\"\n    h = 5381\n    b = s.encode('utf-16-le')\n    for i in range(0, len(b), 2):\n        h = ((h << 5) + h + (b[i] | (b[i + 1] << 8))) & 0xFFFFFFFF\n    return format(h, 'x')\n\ndef main():\n    ap = argparse.ArgumentParser()\n    ap.add_argument('folder', help='Arena save folder (contains favorites/)')\n    ap.add_argument('--no-sources', action='store_true', help=\"don't include original page links\")\n    ap.add_argument('--keep-name', action='store_true', help='reuse the existing m-*.json name instead of a new random one')\n    a = ap.parse_args()\n\n    fav_dir = os.path.join(a.folder, 'favorites')\n    if not os.path.isdir(fav_dir):\n        sys.exit('No favorites/ folder inside: ' + a.folder)\n\n    meta = {}\n    try:\n        with open(os.path.join(a.folder, 'arena-favorites.json'), encoding='utf-8') as fh:\n            for f in json.load(fh).get('favorites', []):\n                if f.get('_key'):\n                    meta[hash_key(f['_key'])] = f\n    except Exception as e:\n        print('(no arena-favorites.json read: %s, items will be listed without their original links)' % e)\n\n    items, old = [], []\n    for root, _, files in os.walk(fav_dir):\n        for name in sorted(files):\n            if re.fullmatch(r'm-[0-9a-f]{16}\\.json', name):\n                old.append(os.path.join(root, name)); continue\n            if not MEDIA.search(name):\n                continue\n            full = os.path.join(root, name)\n            rel = os.path.relpath(full, fav_dir).replace(os.sep, '/')\n            base = name.rsplit('.', 1)[0]\n            m = meta.get(base) if '/' not in rel else None\n            it = {'p': rel, 's': os.path.getsize(full), 'v': 1 if VIDEO.search(name) else 0}\n            if m:\n                it['k'] = m['_key']\n                if m.get('_anim'): it['a'] = 1\n                if m.get('pageUrl') and not a.no_sources: it['g'] = m['pageUrl']\n            items.append(it)\n\n    name = os.path.basename(old[0]) if (old and a.keep_name) else 'm-%s.json' % secrets.token_hex(8)\n    out = os.path.join(fav_dir, name)\n    with open(out, 'w', encoding='utf-8') as fh:\n        json.dump({'arena': 1, 'made': time.strftime('%Y-%m-%dT%H:%M:%S'), 'items': items}, fh, separators=(',', ':'))\n    for o in old:\n        if os.path.abspath(o) != os.path.abspath(out):\n            os.remove(o)\n    gb = sum(i['s'] for i in items) / 1e9\n    print('%d files, %.2f GB listed.' % (len(items), gb))\n    print('Manifest: ' + out)\n    print('Manifest URL = <your bucket base URL>/' + name)\n\nif __name__ == '__main__':\n    main()\n", "SETUP.txt": "GOONZONE CLOUD FAVORITES - SETUP\n===================================================\nGoal: your favorites folder lives in a Backblaze B2 bucket. GOONZONE reads it\nfrom any device. Time: about 20 minutes plus the upload.\n\nCost: first 10 GB stored is free. Downloads are free up to 3x what you store each month;\nbeyond that it is $0.01/GB. With a few GB stored and 30 GB/month of viewing you would\npay roughly 15 to 25 cents a month. Set the daily caps in step 1 so it can never surprise you.\n\n1. ACCOUNT\n   - Sign up at backblaze.com (B2 Cloud Storage). Verify the email.\n   - My Settings -> Caps & Alerts: set a daily download cap and storage cap you are happy\n     with (e.g. $1/day). Backblaze may ask for a payment method before allowing public\n     downloads; if it does, add one: the caps above protect you.\n\n2. BUCKET\n   - Buckets -> Create a Bucket. Name it anything unique. Files in Bucket: PUBLIC.\n     Encryption/Object Lock: leave off.\n   - Public means anyone with a file's exact address can open it. Arena's file names are\n     random-looking and the manifest name is unguessable, but do not store anything\n     you would not want seen.\n\n3. UPLOAD KEY (for rclone)\n   - Application Keys -> Add a New Application Key. Restrict it to this bucket,\n     read and write. Copy keyID and applicationKey now (shown once).\n\n4. CORS (needed so GOONZONE may read the manifest file)\n   - Buckets -> your bucket -> Bucket Settings -> CORS Rules. If you see\n     \"Share everything in this bucket with every origin\", pick that.\n   - If you don't see it, use the B2 command line tool:\n       b2 bucket update --cors-rules \"[{\\\"corsRuleName\\\":\\\"arena\\\",\\\"allowedOrigins\\\":[\\\"*\\\"],\\\"allowedOperations\\\":[\\\"b2_download_file_by_name\\\",\\\"b2_download_file_by_id\\\",\\\"s3_get\\\",\\\"s3_head\\\"],\\\"allowedHeaders\\\":[\\\"range\\\"],\\\"exposeHeaders\\\":[\\\"content-length\\\",\\\"content-range\\\"],\\\"maxAgeSeconds\\\":3600}]\" YOUR_BUCKET allPublic\n     (older b2 versions: \"b2 update-bucket --corsRules ...\" with the same JSON before the bucket name.)\n   - Images and videos display without CORS; only the manifest read needs it.\n\n5. UPLOAD YOUR FAVORITES (once)\n   a) Build the manifest. Needs Python 3 only:\n        python make_manifest.py \"D:\\Arena\"\n      (D:\\GOONZONE = the folder you picked in Arena, the one containing favorites\\.)\n      It writes favorites\\m-<random>.json and prints the file count and size.\n      Add --no-sources if you do not want original page links in it.\n   b) Install rclone (rclone.org/downloads), then run \"rclone config\":\n        n (new remote) -> name: b2 -> storage: Backblaze B2 -> account: keyID -> key: applicationKey\n   c) Upload ONLY the favorites folder (not arena-favorites.json or arena-session.json):\n        rclone copy \"D:\\Arena\\favorites\" b2:YOUR_BUCKET/favorites --transfers 8 --progress\n      (no rclone? the B2 web page also accepts drag-and-drop of the favorites folder.)\n\n6. FIND THE MANIFEST ADDRESS\n   - Buckets -> Browse Files -> favorites -> click the m-xxxxxxxx.json file -> copy its\n     \"Friendly URL\". It looks like:\n        https://f003.backblazeb2.com/file/YOUR_BUCKET/favorites/m-xxxxxxxxxxxxxxxx.json\n   - Open it in a browser tab once: you should see JSON text. If it asks for login or says\n     \"unauthorized\", the bucket is not Public (step 2).\n\n7. ARENA\n   - Open GoonzoneV31.html (GitHub Pages on your phone, or locally). Paste the address into\n     \"Cloud favorites\" -> Load. Your favorites open. It is remembered and re-read at each start.\n   - Phone: paste once on the phone too (or email yourself the address and paste).\n\nADDING MORE LATER (until Phase 2 uploads from inside Arena)\n   Put files in your local favorites folder as usual, then run steps 5a and 5c again\n   (rclone only copies what changed). Each run makes a new manifest name and removes the old\n   local one; delete the previous m-*.json in the bucket and paste the new address in Arena.\n   (Use \"make_manifest.py --keep-name\" to keep the same address instead.)\n\nTROUBLESHOOTING\n   \"Could not read the manifest\"  -> CORS rule missing (step 4) or address typo.\n   \"answered 403/404\"             -> bucket not Public, or wrong file path.\n   Tiles stay black               -> open one file's Friendly URL in a tab; if that fails the\n                                     problem is the bucket, not Arena.\n   Daily cap reached              -> files stop loading until the next day; raise the cap.\n\n\n=====================================================================\nPHASE 2: UPLOADING FROM GOONZONE (PC)  -  GoonzoneV31.html\n=====================================================================\nWhat it does: every favorite saved in your local folder is also uploaded to the bucket,\nnext to the manifest, and the manifest is updated automatically (same link). Files already\nlisted in the manifest are skipped, so your existing upload is not repeated.\n\nA. ALLOWING UPLOADS (CORS, one time)\n   Browsers must be told the bucket accepts uploads from web pages. This needs a key that can\n   change bucket settings: use your MASTER application key (Backblaze -> My Account ->\n   Application Keys -> \"Master Application Key\"), not the bucket-limited key.\n   1. Install the B2 command line:  pip install b2   (or the Windows .exe from Backblaze's site)\n   2. Save this as cors.json:\n      [\n        {\n          \"corsRuleName\": \"goonzone\",\n          \"allowedOrigins\": [\"*\"],\n          \"allowedOperations\": [\"b2_download_file_by_name\", \"b2_download_file_by_id\", \"s3_get\", \"s3_head\", \"s3_put\"],\n          \"allowedHeaders\": [\"authorization\", \"content-type\", \"range\", \"x-amz-date\", \"x-amz-content-sha256\"],\n          \"exposeHeaders\": [\"etag\", \"content-length\", \"content-range\"],\n          \"maxAgeSeconds\": 3600\n        }\n      ]\n   3. In PowerShell:\n        b2 account authorize          (paste master keyID and key when asked; older b2: b2 authorize-account)\n        b2 bucket update --cors-rules (Get-Content cors.json -Raw) YOUR_BUCKET allPublic\n      (older b2: b2 update-bucket --corsRules ...)  This REPLACES the bucket's existing CORS rules\n      with the rule above, which also covers reading the manifest.\n   If the command line gives you trouble, tell me the exact message.\n\nB. GOONZONE SETTINGS\n   Setup screen -> Cloud favorites -> \"Upload favorites to the bucket\":\n     S3 endpoint : on your bucket's page, e.g. s3.us-west-004.backblazeb2.com\n     Bucket name, keyID, applicationKey : the bucket-limited key you made for rclone is fine\n   Press \"Test upload\". Success puts a tiny file _goonzone-test.txt in the bucket. If it fails,\n   the message says whether the key, the endpoint, or CORS is the problem.\n   The key is stored only in this browser (never in GitHub). Use it on your PC only.\n\nC. DAILY USE\n   Paste HTML, favorite things, GOONZONE saves them to your folder as before and then uploads\n   them (status shows in the bar and in the panel). \"Upload now\" pushes anything still missing\n   (including loose files you dropped into the folder). Failed uploads are retried next time.\n   Un-favoriting never deletes anything from the bucket.\n   Your phone sees new favorites the next time it opens GOONZONE.\n"};
+        function downloadText(name, text) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name;
+            document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        }
+        // Bookmarklets: drag them to the bookmarks bar. Written as normal functions and turned into links here.
+        const TOOLS = {
+            copyBody() {
+                var t = document.body.outerHTML;
+                function ok() { alert('Copied ' + t.length + ' characters of this page. Paste them into GOONZONE.'); }
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fb); else fb();
+                function fb() { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); ok(); }
+            },
+            grabLinks() {
+                var seen = {}, out = [];
+                function add(u) { if (!u || /^(blob:|javascript:)/i.test(u)) return; try { u = new URL(u, location.href).href; } catch (e) { return; } if (!seen[u]) { seen[u] = 1; out.push(u); } }
+                document.querySelectorAll('img').forEach(function (i) { if ((i.naturalWidth || 200) >= 100) add(i.currentSrc || i.src); });
+                document.querySelectorAll('video, video source, audio, audio source').forEach(function (v) { add(v.currentSrc || v.src); });
+                document.querySelectorAll('a[href]').forEach(function (a) { if (/\.(jpe?g|png|gif|webp|avif|bmp|mp4|webm|mov|m4v)([?#]|$)/i.test(a.href)) add(a.href); });
+                var t = out.join('\n');
+                function ok() { alert('Copied ' + out.length + ' picture / video links. Paste them into GOONZONE.'); }
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fb); else fb();
+                function fb() { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); ok(); }
+            },
+            streamLine() {
+                var t = document.title.replace(/\s*[|\-–].*$/, '').trim() + ' | ' + location.href;
+                function ok() { alert('Copied: ' + t); }
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fb); else fb();
+                function fb() { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); ok(); }
+            }
+        };
+        document.querySelectorAll('a.tool-bm').forEach(a => {
+            const fn = TOOLS[a.dataset.tool]; if (!fn) return;
+            a.href = 'javascript:' + encodeURIComponent('(' + fn.toString().replace(/^[^{]*/, 'function ()') + ')()');
+            a.addEventListener('click', e => { e.preventDefault(); alert('Drag this button up to your bookmarks bar (Ctrl+Shift+B shows the bar). Then click the bookmark while you are on the page you want.'); });
+        });
+        document.querySelectorAll('[data-dl]').forEach(b => b.addEventListener('click', () => { const f = CLOUD_TOOLS[b.dataset.dl]; if (f) downloadText(b.dataset.dl, f); }));
+
+        // Connect / reconnect the save folder from this page (this is the same folder as the 📁 button in the arena)
+        (function () {
+            const sfb = $('setup-folder-btn'), sfs = $('setup-folder-status'), ssync = $('setup-folder-sync');
+            if (!FS_OK) { sfb.disabled = true; sfs.textContent = 'This browser cannot pick a folder. Use Chrome or Edge on a computer; favorites can still be exported and imported as a file.'; return; }
+            const mirror = () => {
+                const t = folderBtn.textContent;
+                sfb.textContent = /Save folder/.test(t) ? '📁 Connect a folder' : t;
+                sfs.textContent = folderStatus.textContent || (dirHandle ? '' : 'No folder connected on this computer yet.');
+                ssync.style.display = folderSyncBtn.style.display === 'none' ? 'none' : '';
+            };
+            sfb.addEventListener('click', () => folderBtn.click());
+            ssync.addEventListener('click', () => folderSyncBtn.click());
+            const mo = new MutationObserver(mirror);
+            mo.observe(folderBtn, { childList: true, characterData: true, subtree: true });
+            mo.observe(folderStatus, { childList: true, characterData: true, subtree: true });
+            mo.observe(folderSyncBtn, { attributes: true, attributeFilter: ['style'] });
+            mirror();
+        })();
+
+        // Open the arena even with nothing loaded (all the controls and options are in there)
+        $('enter-empty-btn').addEventListener('click', () => enterArenaAfterLoad());
+
+        // Items arriving from outside the page (the Send to Arena browser extension) join the pool as their own batch
+        function addItemsAsBatch(items, title) {
+            let added = 0, dup = 0;
+            const batchId = ++batchSeq, pending = [];
+            items.forEach(it => {
+                if (isFiltered(it._key)) return;
+                const ex = poolMap.get(it._key);
+                if (ex) { pending.push(ex); dup++; return; }
+                it._batches = []; poolMap.set(it._key, it); mediaPool.push(it); pending.push(it); added++;
+            });
+            if (!added) { batchSeq--; return { added: 0, dup }; }
+            pending.forEach(it => { if (!it._batches.includes(batchId)) it._batches.push(batchId); });
+            const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            batches.push({ id: batchId, label: `#${batchId} · ${stamp} · ${title}` });
+            renderBatches(); enterArenaAfterLoad();
+            return { added, dup };
+        }
+        function receiveSent(list) {
+            const media = [], audio = [];
+            list.slice(0, 500).forEach(x => {
+                if (!x || typeof x.url !== 'string') return;
+                const url = x.url.trim(); if (!/^(https?:\/\/|data:image\/)/i.test(url)) return;
+                if (x.kind === 'audio') { audio.push(url); return; }
+                const isVideo = x.kind === 'video';
+                const keep = lastRawHTML;
+                let it = null;
+                try { const r = extractItems(`<${isVideo ? 'video' : 'img'} src="${url.replace(/"/g, '&quot;')}">`); it = r.items[0] || null; } catch (e) {}
+                lastRawHTML = keep;
+                if (!it) it = { url, _raw: url, isVideo, pageUrl: null, _key: fileKey(url), _guess: false, _tried: [], sprite: null };      // you chose it yourself, so no pickiness about the link
+                if (x.page && /^https?:/i.test(x.page)) it.pageUrl = it.pageUrl || x.page;
+                it.isStream = false; it.streamType = null;
+                media.push(it);
+            });
+            let msg = '';
+            if (media.length) { const r = addItemsAsBatch(media, '📥 from your browser'); msg = r.added ? `📥 Added ${r.added} from your browser` : '📥 Already in the arena'; }
+            if (audio.length) { audio.forEach(u => audAddUrl(u)); msg = (msg ? msg + ' · ' : '📥 ') + `${audio.length} audio track${audio.length > 1 ? 's' : ''} in the library (A)`; }
+            if (msg) freeToast(msg);
+        }
+        window.addEventListener('message', e => {
+            if (e.source !== window) return;
+            const d = e.data;
+            if (d && d.gzSend === 1 && Array.isArray(d.items)) receiveSent(d.items);
+        });
+        window.__gzReady = true;      // tells the extension this page can take items
+
 
         // ---------- VIDEO / STREAM PICKER ----------
         const pickerEl = $('picker'), pickBtn = $('pick-btn'), pkTarget = $('pk-target'), pkKind = $('pk-kind'), pkFilter = $('pk-filter'), pkList = $('pk-list'), pkNote = $('pk-note');
