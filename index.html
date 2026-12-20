@@ -289,7 +289,8 @@
                         <li>Press <b>▶ Open GOONZONE</b> at the top when you have switched on what you want.</li>
                     </ol>
                     <ul>
-                        <li>The folder is only read, never changed. Audio files in it go to the audio library.</li>
+                        <li>The folder is only read, unless you tick <b>digest</b> on it (this session only): then ★ Favorite <b>moves</b> the file into your save folder and a <b>🗑 Reject</b> button on each tile moves it into a folder named <code>rejects</code> inside it. Back puts a rejected file back. Nothing is ever deleted. Digest needs a connected Save folder.</li>
+                        <li>Audio files in it go to the audio library.</li>
                         <li>Up to 4000 pictures and videos are read from each folder.</li>
                         <li>Chrome or Edge on a computer only.</li>
                     </ul>
@@ -2124,6 +2125,7 @@
                     poolQueue = poolQueue.filter(q => q !== idx);
                     used.add(p);
                     if (viewMode === 'pool') dismissed.delete(item._key);
+                    if (item._rejected) mfUnreject(item);
                     renderCell(cells[p], p);
                     restored = true;
                 });
@@ -2373,6 +2375,7 @@
                 vs.addEventListener('input', () => { soundVol.set(item._key, +vs.value); soundSet.add(item._key); syncSound(); });
                 actions.appendChild(vs);
             }
+            if (item._mf && mfDigest.has(item._mf.fid)) actions.appendChild(mkBtn('🗑 Reject', () => mfReject(item, cell), 'rej'));
             actions.appendChild(mkBtn('⇄ Other window', () => linkMoveOut(pos)));
             if (pos >= heroCount()) {
                 if (boardTree()) { if (!item.isStream && !item.sprite) actions.appendChild(mkBtn('⛶ Native size', () => nativeOnBoard(pos))); }
@@ -3553,7 +3556,7 @@
                 for (const f of todo) {
                     setStatus(`saving ${done + bad + 1}/${todo.length}…`);
                     if (!favorites.has(f._key)) continue;
-                    if (await saveFavFile(f)) done++; else { bad++; saveTried.add(f._key); }
+                    if (await saveFavFile(f)) { done++; await mfAfterSave(f); } else { bad++; saveTried.add(f._key); }
                     refreshSaveBadges();
                 }
                 saveJSON('arenaFavoritesV1', [...favorites.values()]);
@@ -4381,6 +4384,7 @@
         let mfList = loadJSON('arenaMediaFoldersV1', []).filter(f => f && f.id && f.name);
         const mfHandles = new Map(), mfState = new Map();      // id -> handle ; id -> { batchId, urls, audio, msg, busy }
         const mfSave = () => saveJSON('arenaMediaFoldersV1', mfList.map(f => ({ id: f.id, name: f.name, sub: f.sub !== false })));
+        const mfDigest = new Set(), mfOrigin = new Map();      // folders in digest mode (this session only) ; favorite key -> where its file came from
         const mfSt = id => { let o = mfState.get(id); if (!o) { o = { batchId: null, urls: [], msg: '', busy: false }; mfState.set(id, o); } return o; };
         const mfIsOn = id => { const o = mfState.get(id); return !!(o && o.batchId && batches.some(b => b.id === o.batchId)) || !!(o && o.busy === 'on'); };
         async function mfScan(f, h, st) {
@@ -4388,12 +4392,12 @@
             const walk = async (dir, prefix, depth) => {
                 for await (const [name, eh] of dir.entries()) {
                     if (items.length >= MF_CAP) { capped = true; return; }
-                    if (eh.kind === 'directory') { if (f.sub !== false && depth < 10) await walk(eh, prefix + name + '/', depth + 1); continue; }
+                    if (eh.kind === 'directory') { if (depth === 0 && name.toLowerCase() === 'rejects') continue; if (f.sub !== false && depth < 10) await walk(eh, prefix + name + '/', depth + 1); continue; }      // rejected files stay out of sight
                     if (AUDIO_FILE_RE.test(name)) { try { audFolderAdd('mf:' + f.id + ':' + prefix + name, name, eh); } catch (e) {} continue; }
                     if (!MEDIA_FILE_RE.test(name)) continue;
                     let file; try { file = await eh.getFile(); } catch (e) { continue; }
                     const url = URL.createObjectURL(file); st.urls.push(url);
-                    items.push({ url, _raw: '', isVideo: VIDEO_FILE_RE.test(name), pageUrl: null, _key: 'mf:' + f.id + ':' + prefix + name, name });
+                    items.push({ url, _raw: '', isVideo: VIDEO_FILE_RE.test(name), pageUrl: null, _key: 'mf:' + f.id + ':' + prefix + name, name, _mf: { fid: f.id, dir, fh: eh, name } });
                     if (++n % 150 === 0) { st.msg = `reading… ${n}`; mfRender(); }
                 }
             };
@@ -4416,7 +4420,7 @@
             finally { st.busy = false; mfRender(); }
         }
         function mfTurnOff(f) {
-            const st = mfSt(f.id);
+            const st = mfSt(f.id); mfDigest.delete(f.id);
             if (st.batchId && batches.some(b => b.id === st.batchId)) removeBatch(st.batchId, true);
             st.batchId = null; st.urls.forEach(u => URL.revokeObjectURL(u)); st.urls = []; st.msg = '';
             const pre = 'mf:' + f.id + ':';
@@ -4441,12 +4445,83 @@
                 const sub = document.createElement('label'); sub.className = 'mf-sub'; const sc = document.createElement('input'); sc.type = 'checkbox'; sc.checked = f.sub !== false;
                 sc.addEventListener('change', () => { f.sub = sc.checked; mfSave(); if (mfIsOn(f.id)) { mfTurnOff(f); mfTurnOn(f); } });
                 sub.append(sc, document.createTextNode(' sub-folders'));
+                const dg = document.createElement('label'); dg.className = 'mf-sub'; dg.title = 'Digest mode (this session only): ★ Favorite MOVES the file into your save folder, and a 🗑 Reject button on each tile moves it into a folder named "rejects" inside this folder. Nothing is ever deleted.';
+                const dc = document.createElement('input'); dc.type = 'checkbox'; dc.checked = mfDigest.has(f.id);
+                dc.addEventListener('change', async () => {
+                    if (!dc.checked) { mfDigest.delete(f.id); mfRender(); return; }
+                    const h = mfHandles.get(f.id); let ok = false;
+                    try { ok = h && ((await h.queryPermission({ mode: 'readwrite' })) === 'granted' || (await h.requestPermission({ mode: 'readwrite' })) === 'granted'); } catch (e) {}
+                    if (ok) mfDigest.add(f.id); else { dc.checked = false; freeToast('Digest mode needs permission to change this folder'); }
+                    mfRender();
+                });
+                dg.append(dc, document.createTextNode(' digest'));
                 const del = document.createElement('button'); del.className = 'secondary'; del.textContent = 'Forget'; del.title = 'Remove this folder from the list (nothing on disk changes)';
                 del.addEventListener('click', () => { mfTurnOff(f); mfList = mfList.filter(x => x !== f); mfHandles.delete(f.id); idb.set('mf:' + f.id, null); mfState.delete(f.id); mfSave(); mfRender(); });
-                row.append(sw, nm, info, sub, del); box.appendChild(row);
+                row.append(sw, nm, info, sub, dg, del); box.appendChild(row);
             });
             const n = mediaPool.length, eb = $('enter-empty-btn');
             if (eb) eb.textContent = n ? `▶ Open GOONZONE (${n} items)` : '▶ Open GOONZONE (empty)';
+        }
+
+        // ---------- DIGEST: favorites move out of the media folder, rejects move into a folder named "rejects" ----------
+        const mfWriteOk = async fid => { const h = mfHandles.get(fid); try { return !!h && ((await h.queryPermission({ mode: 'readwrite' })) === 'granted' || (await h.requestPermission({ mode: 'readwrite' })) === 'granted'); } catch (e) { return false; } };
+        async function mfMoveFile(fh, fromDir, toDir, newName) {
+            try { if (typeof fh.move === 'function') { await fh.move(toDir, newName); return; } } catch (e) { /* fall back to copy + remove */ }
+            const file = await fh.getFile(), nh = await toDir.getFileHandle(newName, { create: true }), w = await nh.createWritable();
+            await file.stream().pipeTo(w);
+            const back = await nh.getFile();
+            if (back.size !== file.size) { try { await toDir.removeEntry(newName); } catch (e) {} throw new Error('copy size mismatch'); }
+            await fromDir.removeEntry(fh.name);
+        }
+        async function mfFreeName(dir, name) {
+            const dot = name.lastIndexOf('.'), base = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : '';
+            let n = name, i = 1;
+            for (;;) { try { await dir.getFileHandle(n); n = `${base} (${++i})${ext}`; } catch (e) { return n; } }
+        }
+        function rerenderItem(it) { cells.forEach((c, i) => { if (slotItem(i) === it) renderCell(c, i); }); }
+        async function mfReject(item, cell) {
+            const m = item._mf; if (!m || !mfDigest.has(m.fid)) return;
+            if (!(await mfWriteOk(m.fid))) { freeToast('GOONZONE needs permission to change this folder'); return; }
+            try {
+                const root = mfHandles.get(m.fid), rej = await root.getDirectoryHandle('rejects', { create: true });
+                const nn = await mfFreeName(rej, m.name), from = m.dir;
+                await mfMoveFile(m.fh, from, rej, nn);
+                item._rejected = { from, name: m.name, nn, rej };
+            } catch (e) { console.warn('GOONZONE reject failed', e); freeToast('⚠ could not move the file (it may be in use). Nothing was changed.'); return; }
+            const pos = cells.indexOf(cell);
+            if (pos >= 0 && slotItem(pos) === item) skipSlot(cell, pos); else { dismissed.add(item._key); saveDismissed(); }
+            freeToast('🗑 moved to rejects (Back puts it back)');
+        }
+        async function mfUnreject(item) {
+            const r = item._rejected, m = item._mf; if (!r || !m) return;
+            try {
+                const dst = await mfFreeName(r.from, r.name);
+                await mfMoveFile(m.fh, r.rej, r.from, dst);
+                m.name = dst; item._rejected = null;
+                const f = await m.fh.getFile(); item.url = URL.createObjectURL(f);
+                rerenderItem(item); freeToast('↩ file put back in the folder');
+            } catch (e) { console.warn('GOONZONE un-reject failed', e); freeToast('⚠ could not put the file back: it is in the rejects folder'); }
+        }
+        // after a favorite was copied into the save folder: remove the original from the media folder (only if the copy is complete)
+        async function mfAfterSave(f) {
+            const o = mfOrigin.get(f._key); if (!o || !mfDigest.has(o.fid) || !f._local || !favDir) return;
+            try {
+                const h = mfHandles.get(o.fid);
+                if ((await h.queryPermission({ mode: 'readwrite' })) !== 'granted') return;
+                const saved = await (await favDir.getFileHandle(f._local)).getFile(), orig = await o.fh.getFile();
+                if (saved.size !== orig.size) return;
+                await o.dir.removeEntry(o.name);
+                mfOrigin.delete(f._key);
+                const it = poolMap.get(f._key); if (it) { it.url = localUrls.get(f._key) || it.url; it._mf = null; rerenderItem(it); }
+                freeToast('★ moved into favorites');
+            } catch (e) { console.warn('GOONZONE favorite move failed', e); }
+        }
+        {
+            const _tf2 = toggleFavorite;
+            toggleFavorite = function (item, btn) {
+                if (item && item._mf && mfDigest.has(item._mf.fid) && !favorites.has(item._key)) { mfOrigin.set(item._key, item._mf); mfWriteOk(item._mf.fid); }
+                _tf2(item, btn);
+            };
         }
         (async () => {
             if (!FS_OK) { mfRender(); return; }
@@ -4470,7 +4545,7 @@
         const outsideWin = ev => ev.clientX < 0 || ev.clientY < 0 || ev.clientX > window.innerWidth || ev.clientY > window.innerHeight;
         function packItem(it) {
             const o = {};
-            for (const k in it) { const v = it[k]; if (typeof v === 'function' || (typeof Node !== 'undefined' && v instanceof Node)) continue; if (k === '_batches' || k === '_away') continue; o[k] = v; }
+            for (const k in it) { const v = it[k]; if (typeof v === 'function' || (typeof Node !== 'undefined' && v instanceof Node)) continue; if (k === '_batches' || k === '_away' || k === '_mf' || k === '_rejected') continue; o[k] = v; }
             try { return JSON.parse(JSON.stringify(o)); } catch (e) { return null; }
         }
         function ensurePool(o) {
