@@ -2174,7 +2174,8 @@
                 favorites.set(item._key, { url: item._remoteUrl || item.url, _raw: item._remoteUrl ? (item._raw || '') : (item._raw || item.raw || ''), _local: item._local || undefined, isVideo: item.isVideo, pageUrl: item.pageUrl, _key: item._key, _guess: !!item._guess, _gd: item._gd || undefined, _mime: item._mime || undefined, _size: item._size || undefined, _anim: item._anim || undefined, sprite: item.sprite || null, isStream: !!item.isStream, streamType: item.streamType || null, name: item.name || '' });
             }
             saveFavorites();
-            if (FS_OK && !dirHandle && favorites.has(item._key)) setStatus(pendingHandle ? '⚠ save folder not connected: this favorite is only kept as a link. Click 📁 Reconnect folder.' : '⚠ no save folder set: this favorite is only kept as a link. Click 📁 Save folder to keep files.');
+            if (FS_OK && !dirHandle && favorites.has(item._key) && String(item._key).startsWith('mf:')) setStatus('⚠ this file comes from a media folder: connect a 📁 Save folder (front page) so a copy is kept, or this favorite cannot be reopened next session.');
+            else if (FS_OK && !dirHandle && favorites.has(item._key)) setStatus(pendingHandle ? '⚠ save folder not connected: this favorite is only kept as a link. Click 📁 Reconnect folder.' : '⚠ no save folder set: this favorite is only kept as a link. Click 📁 Save folder to keep files.');
             if (prefs.mixFavs && viewMode === 'pool' && addFavsToPool()) updateQueue();
             refreshSaveBadges();
             btn.classList.toggle('on', favorites.has(item._key));
@@ -3333,7 +3334,7 @@
         function saveCandidates(f) {
             // Discord previews carry resize/format params that would save a shrunken still instead of the real file: strip them
             const unresize = u => { if (!/discord(app)?\.(com|net)/i.test(u)) return u; try { const x = new URL(u); ['format', 'width', 'height', 'quality', 'animated'].forEach(k => x.searchParams.delete(k)); return x.toString(); } catch (e) { return u; } };
-            const base = [f.url, f._raw, f._raw && f._raw.split('?')[0]].filter(u => u && /^https?:/i.test(u)).map(unresize);
+            const base = [f.url, f._raw, f._raw && f._raw.split('?')[0]].filter(u => u && (/^https?:/i.test(u) || (/^blob:/i.test(u) && String(f._key).startsWith('mf:')))).map(unresize);
             const out = [];
             const add = u => { if (u && !out.includes(u)) out.push(u); };
             base.forEach(u => {
@@ -3355,10 +3356,10 @@
                     let type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
                     if (!/^(image|video)\//.test(type)) {
                         // some hosts label files as generic binary: accept those when the link itself says it is an image/video
-                        if (!(/^(|application\/octet-stream|binary\/octet-stream)$/.test(type) && SAVE_EXT_RE.test(u))) { saveWhy.set(f._key, `${host} did not return an image/video`); continue; }
+                        if (!(/^(|application\/octet-stream|binary\/octet-stream)$/.test(type) && SAVE_EXT_RE.test(/^blob:/i.test(u) ? (f.name || '') : u))) { saveWhy.set(f._key, `${host} did not return an image/video`); continue; }
                         type = '';
                     }
-                    const name = hashKey(f._key) + '.' + (TYPE_EXT[type] || pickExt(u, type));
+                    const name = hashKey(f._key) + '.' + (TYPE_EXT[type] || pickExt(/^blob:/i.test(u) ? (f.name || '') : u, type));
                     const fh = await favDir.getFileHandle(name, { create: true });
                     const w = await fh.createWritable();
                     await res.body.pipeTo(w);                       // streams straight to disk (no size limit, no big blob in memory); an interrupted download writes nothing
@@ -3547,7 +3548,7 @@
             try {
                 await scanFolderForNew();
                 if (retryFailed) saveTried.clear();
-                const todo = [...favorites.values()].filter(f => !f._cloud && !(f._local && localUrls.has(f._key)) && !f.isStream && !f.sprite && !saveTried.has(f._key) && /^https?:/i.test(f.url || ''));
+                const todo = [...favorites.values()].filter(f => !f._cloud && !(f._local && localUrls.has(f._key)) && !f.isStream && !f.sprite && !saveTried.has(f._key) && (/^https?:/i.test(f.url || '') || (/^blob:/i.test(f.url || '') && String(f._key).startsWith('mf:'))));
                 let done = 0, bad = 0;
                 for (const f of todo) {
                     setStatus(`saving ${done + bad + 1}/${todo.length}…`);
