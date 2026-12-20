@@ -31,6 +31,14 @@
         .cell.cover img, .cell.cover video, .cell.cover canvas { object-fit:cover; }
         .cell iframe { width:100%; height:100%; border:0; background:#000; }
         .cell-actions.always { opacity:.9; }
+        .corner-h { position:absolute; width:20px; height:20px; z-index:10; opacity:0; touch-action:none; transition:opacity .15s ease; }
+        .corner-h.nw { left:0; top:0; cursor:nwse-resize; border-top:3px solid #fff; border-left:3px solid #fff; border-top-left-radius:4px; }
+        .corner-h.ne { right:0; top:0; cursor:nesw-resize; border-top:3px solid #fff; border-right:3px solid #fff; border-top-right-radius:4px; }
+        .corner-h.sw { left:0; bottom:0; cursor:nesw-resize; border-bottom:3px solid #fff; border-left:3px solid #fff; border-bottom-left-radius:4px; }
+        .corner-h.se { right:0; bottom:0; cursor:nwse-resize; border-bottom:3px solid #fff; border-right:3px solid #fff; border-bottom-right-radius:4px; }
+        @media (hover:hover) { .cell:hover .corner-h { opacity:.75; } .corner-h:hover { opacity:1 !important; } }
+        .cell.reveal .corner-h { opacity:.75; }
+        .cell.link-target { outline:3px solid #22c55e; outline-offset:-3px; }
         .free-handle { position:absolute; top:0; left:0; right:0; height:22px; z-index:9; display:flex; align-items:center; justify-content:space-between; padding:0 4px 0 8px; background:linear-gradient(rgba(0,0,0,.7), rgba(0,0,0,0)); color:#fff; font-size:.72rem; cursor:move; opacity:0; transition:opacity .15s ease; touch-action:none; user-select:none; }
         @media (hover:hover) { .cell:hover .free-handle, .free-handle:hover { opacity:.9; } }
         .free-x { cursor:pointer; padding:1px 7px; border-radius:3px; }
@@ -219,6 +227,11 @@
         details.howto b { color:#e5e7eb; }
         details.howto .tools { font-size:.78rem; margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
         a.tool-bm { display:inline-block; background:#1d4ed8; color:#fff; padding:5px 11px; border-radius:6px; text-decoration:none; cursor:grab; font-size:.78rem; }
+        .mf-row { display:flex; align-items:center; gap:8px; padding:6px 0; border-top:1px solid #1f2937; font-size:.8rem; flex-wrap:wrap; }
+        .mf-sw { width:18px; height:18px; accent-color:#a78bfa; }
+        .mf-name { font-weight:600; max-width:40%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .mf-info { color:#9ca3af; flex:1; min-width:80px; }
+        .mf-sub { color:#cbd5e1; font-size:.75rem; }
         #enter-empty-btn { background:#16a34a; border-color:#16a34a; color:#fff; font-weight:600; }
     </style>
 </head>
@@ -260,6 +273,26 @@
                         <li><code>favorites/</code>: the saved picture and video files themselves</li>
                     </ul>
                     <div class="hint">Needs Chrome or Edge on a computer. The browser cannot reach the folder from a phone; use Cloud favorites below for that.</div>
+                </details>
+            </div>
+
+            <div class="panel" id="mf-box">
+                <h2 style="color:#a78bfa;">📂 Media folders</h2>
+                <div class="hint">Use any folder on this computer as a source of pictures and videos (sub-folders included). Folders are remembered, but every folder starts <b>switched off</b> in a new session: switch on the ones you want this time.</div>
+                <div class="btn-row"><button id="mf-add">➕ Add a folder</button></div>
+                <div id="mf-list"></div>
+                <details class="howto"><summary>📘 How to use this</summary>
+                    <ol>
+                        <li>Press <b>Add a folder</b> and pick a folder of pictures and videos. It is switched on straight away and joins your pool as a batch.</li>
+                        <li>Use the switch on a folder to turn it off (its items leave the pool) or on again. The <b>sub-folders</b> box decides whether folders inside it are read too.</li>
+                        <li>When you start GOONZONE next time, the folder is still in the list but switched off. Switch it on and the browser asks once for permission to read it.</li>
+                        <li>Press <b>▶ Open GOONZONE</b> at the top when you have switched on what you want.</li>
+                    </ol>
+                    <ul>
+                        <li>The folder is only read, never changed. Audio files in it go to the audio library.</li>
+                        <li>Up to 4000 pictures and videos are read from each folder.</li>
+                        <li>Chrome or Edge on a computer only.</li>
+                    </ul>
                 </details>
             </div>
 
@@ -460,6 +493,7 @@
                 <button id="comic-exit" title="Back to the normal arena (your dojin stays on the shelf)">✕ Close dojin</button>
             </div>
             <button id="dojin-btn" title="Resume reading your dojin in the spotlight">📖 Dojin</button>
+            <button id="win2-btn" title="Open a second linked window (drag it to your other screen). It shares this pool; drag a tile out of one window into the other to move it.">🪟 Window 2</button>
             <button id="aud-btn" title="Audio: library, queue and mixer (A)">🎵 Audio</button>
             <button id="pick-btn" style="display:none" title="Choose which video or stream goes in which spot (V)">📺 Pick</button>
             <select id="layout-select" title="Layout">
@@ -516,7 +550,7 @@
             <span id="folder-status" style="font-size:.75rem;color:#aaa"></span>
             <button id="drive-reconnect" style="display:none" title="Your Google sign-in expired: tap to renew it">☁ Reconnect Drive</button>
             <span id="free-tools"><button id="free-add" title="Add a tile: splits the biggest tile in two">➕ Tile</button><button id="free-reset" title="Put this layout back to its default arrangement">↺ Reset layout</button></span>
-            <span id="fit-tools"><button id="fit-btn" title="Fit as many tiles as possible (none smaller than the minimum), each shaped like its image, with the spotlight in the middle. Live streams stay where they are.">⛶ Auto-fill</button><label title="Re-fit automatically on the timer, when the spotlight changes, and when the window is resized. This replaces manual divider edits (the spotlight keeps the size you gave it)."><input type="checkbox" id="fit-keep"> Keep fitting</label><label title="Smallest tile allowed (the square root of its area, in pixels)">min <input type="range" id="fit-min" min="100" max="520" step="10" style="width:90px;vertical-align:middle"> <span id="fit-min-val"></span>px</label><select id="fit-every" title="How often to re-fit"><option value="10">every 10 s</option><option value="25">every 25 s</option><option value="45">every 45 s</option><option value="90">every 90 s</option></select></span>
+            <span id="fit-tools"><button id="fit-btn" title="Fit as many tiles as possible (none smaller than the minimum), each shaped like its image, with the spotlight in the middle. Live streams stay where they are.">⛶ Auto-fill</button><label title="Re-fit automatically on the timer, when the spotlight changes, and when the window is resized. This replaces manual divider edits (the spotlight keeps the size you gave it)."><input type="checkbox" id="fit-keep"> Keep fitting</label><label title="Smallest tile allowed (the square root of its area, in pixels)">min <input type="range" id="fit-min" min="100" max="520" step="10" style="width:90px;vertical-align:middle"> <span id="fit-min-val"></span>px</label><label title="Auto: raise the minimum on a big window so tiles are not tiny, as long as that does not leave much black. The slider is the lowest it will go."><input type="checkbox" id="fit-auto"> auto</label><select id="fit-every" title="How often to re-fit"><option value="10">every 10 s</option><option value="25">every 25 s</option><option value="45">every 45 s</option><option value="90">every 90 s</option></select></span>
             <button id="ctl-hide" title="Hide this bar so it can't cover anything (press H to bring it back)">🙈 Hide bar</button>
             <button id="reset-btn">← Add More HTML</button>
         </div>
@@ -579,14 +613,15 @@
         const failed = new Set();
         const favDead = new Set();            // favorites whose link (and local copy) would not load this session: left out of the favorites wall
 
+        const SAT = window.name === 'gz-satellite';      // the second, linked window
         const loadJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
-        const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+        const saveJSON = (k, v) => { if (SAT) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
         const dismissed = new Set(loadJSON('arenaDismissedV1', []));
         const purged = new Set(loadJSON('arenaPurgedV1', []));        // favorites you purged: they stay gone even if an old export / folder file still lists them
         const savePurged = () => saveJSON('arenaPurgedV1', [...purged]);
         const favorites = new Map(loadJSON('arenaFavoritesV1', []).map(f => [f._key, f]));
-        const prefs = Object.assign({ layout: window.innerWidth > 1024 ? '3x2' : (window.innerWidth < 600 ? '1x2' : '2x3'), fit: 'contain', fitSpot: 'cover', volume: 0.7, camAR: '16:9', dojinCams: 0, camOnly: true, mixFavs: false, stillMix: 'med', fitMin: 220, fitKeep: false, fitEvery: 25 }, loadJSON('arenaPrefsV1', {}));
+        const prefs = Object.assign({ layout: window.innerWidth > 1024 ? '3x2' : (window.innerWidth < 600 ? '1x2' : '2x3'), fit: 'contain', fitSpot: 'cover', volume: 0.7, camAR: '16:9', dojinCams: 0, camOnly: true, mixFavs: false, stillMix: 'med', fitMin: 220, fitAuto: true, fitKeep: false, fitEvery: 25 }, loadJSON('arenaPrefsV1', {}));
         if (prefs.layout === 'spot') prefs.layout = 'spot1';
         // Tiling boards: your edited arrangement of a layout, remembered per layout and screen shape ("3x2|Ld" = 3x2 on a desktop-sized landscape screen)
         let nodeSeq = 0;
@@ -947,6 +982,7 @@
             const front = [], rest = [];
             P().forEach((m, i) => {
                 if (active.has(i)) return;
+                if (m._away) return;      // lent to the other window
                 if (viewMode === 'pool' && isFiltered(m._key)) return;
                 if (viewMode === 'favs' && favDead.has(m._key)) return;
                 (isAnimated(m) || (viewMode === 'pool' && (m._fromFav || favorites.has(m._key))) ? front : rest).push(i);
@@ -1406,6 +1442,65 @@
             };
             window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
         }
+        // Grab a corner of a picture: the two dividers beside that corner move together and the picture keeps its own shape
+        function cornerDividers(tree, leaf, right, bottom) {
+            const path = [];
+            (function f(n) { if (n === leaf) return true; if (!n.a) return false; path.push(n); if (f(n.a) || f(n.b)) return true; path.pop(); return false; })(tree);
+            let vx = null, hy = null;
+            for (let i = path.length - 1; i >= 0; i--) {
+                const n = path[i], child = path[i + 1] || leaf, inA = n.a === child;
+                if (!vx && n.d === 'v' && (right ? inA : !inA)) vx = { n, a: inA };
+                if (!hy && n.d === 'h' && (bottom ? inA : !inA)) hy = { n, a: inA };
+                if (vx && hy) break;
+            }
+            return { vx, hy };
+        }
+        function startCornerDrag(e, cell, right, bottom) {
+            if (comic.on) return;
+            e.preventDefault(); e.stopPropagation();
+            const idx = cells.indexOf(cell), sx = e.clientX, sy = e.clientY;
+            let ready = false, ctx = null;
+            const setup = () => {
+                if (!boardTree()) { if (!virtualTree) return false; setBoard(virtualTree); }
+                computeMin();
+                const tree = boardTree(), out = layNow(tree), L0 = out.leaves[idx]; if (!L0) return false;
+                const dv = cornerDividers(tree, L0.n, right, bottom);
+                if (!dv.vx || !dv.hy) { freeToast('That corner is on the edge of the board: use another corner'); return false; }
+                const it = slotItem(L0.n.slot), a = itemAR(it) || (L0.w / L0.h);
+                const axis = (d, vert) => {
+                    const dvi = out.divs.find(x => x.n === d.n), box = dvi.box, total = vert ? box.w : box.h;
+                    const side = vert ? L0.w : L0.h, ext = d.a ? total * d.n.r : total * (1 - d.n.r);
+                    const f = side / ext, minA = vert ? minW(d.n.a) : minH(d.n.a), minB = vert ? minW(d.n.b) : minH(d.n.b);
+                    const rlo = Math.max(0.03, minA / total), rhi = Math.min(0.97, 1 - minB / total);
+                    const lo = f * total * (d.a ? rlo : 1 - rhi), hi = f * total * (d.a ? rhi : 1 - rlo);
+                    return { d, total, f, lo, hi };
+                };
+                ctx = { tree, w0: L0.w, h0: L0.w / a, X: axis(dv.vx, true), Y: axis(dv.hy, false) };
+                return true;
+            };
+            const move = ev => {
+                if (!ready) {
+                    if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return;
+                    boardBusy = true;
+                    if (!setup()) { boardBusy = false; window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); return; }
+                    ready = true;
+                }
+                const { w0, h0, X, Y } = ctx;
+                const dx = right ? ev.clientX - sx : sx - ev.clientX, dy = bottom ? ev.clientY - sy : sy - ev.clientY;
+                let sc = ((w0 + dx) / w0 + (h0 + dy) / h0) / 2;
+                const lo = Math.max(X.lo / w0, Y.lo / h0), hi = Math.min(X.hi / w0, Y.hi / h0);
+                sc = Math.min(Math.max(sc, lo), hi);
+                const setR = (ax, size) => { const frac = size / (ax.f * ax.total); ax.d.n.r = Math.min(0.97, Math.max(0.03, ax.d.a ? frac : 1 - frac)); };
+                setR(X, sc * w0); setR(Y, sc * h0);
+                applyBoardGeometry();
+            };
+            const up = () => {
+                window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+                boardBusy = false;
+                if (ready && boardTree()) saveBoards();
+            };
+            window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+        }
         function bumpSmallest(sub) {                     // you pushed past what the neighbours can give: the smallest one steps out of the board and goes back to the queue
             const tree = boardTree(); if (!tree) return;
             const mine = new Set(treeLeaves(sub)); let best = null;
@@ -1428,6 +1523,7 @@
             if (!zoneEl) { zoneEl = document.createElement('div'); zoneEl.id = 'dock-zone'; gridContainer.appendChild(zoneEl); }
             const move = ev => {
                 if (!moved) { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return; moved = true; boardBusy = true; cell.classList.add('dragging'); }
+                if (linkOpen() && outsideWin(ev)) { zone = null; zoneEl.style.display = 'none'; linkHover(ev.screenX, ev.screenY); return; }
                 const tree = uiTree(); if (!tree) return;
                 const gr = gridContainer.getBoundingClientRect(), px = ev.clientX - gr.left, py = ev.clientY - gr.top;
                 const L = layNow(tree).leaves.find(l => px >= l.x && px < l.x + l.w && py >= l.y && py < l.y + l.h);
@@ -1440,9 +1536,10 @@
                 if (side === 'left') zw = L.w / 2; else if (side === 'right') { zx = L.x + L.w / 2; zw = L.w / 2; } else if (side === 'top') zh = L.h / 2; else if (side === 'bottom') { zy = L.y + L.h / 2; zh = L.h / 2; }
                 Object.assign(zoneEl.style, { display: 'block', left: zx + 'px', top: zy + 'px', width: zw + 'px', height: zh + 'px' });
             };
-            const up = () => {
+            const up = ev => {
                 window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
                 cell.classList.remove('dragging'); zoneEl.style.display = 'none'; boardBusy = false;
+                if (moved && ev && ev.type === 'pointerup' && linkOpen() && outsideWin(ev)) { linkSend({ t: 'hover-end' }); linkMoveOut(slot, ev.screenX, ev.screenY); return; }
                 if (moved && zone) applyDock(slot, zone.target, zone.side);
             };
             window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
@@ -1551,7 +1648,7 @@
             if (!hero) {                                    // plain region: justified rows, block centred, black at the outer edges
                 const band = fitFillBand(R.w, R.h, s, avail0, false);
                 const slack = R.h - band.total;
-                return { tree: fitChain('h', [{ node: fitPad(), size: slack / 2 }, ...rowsTree(band, avail0, false), { node: fitPad(), size: slack / 2 }]), count: band.used };
+                return { tree: fitChain('h', [{ node: fitPad(), size: slack / 2 }, ...rowsTree(band, avail0, false), { node: fitPad(), size: slack / 2 }]), count: band.used, area: band.rows.reduce((n, r) => n + r.items.reduce((q, it) => q + it.len * r.h, 0), 0) };
             }
             const cands = [];
             if (hero.fw && hero.fh) cands.push([hero.fw * R.w, hero.fh * R.h]);
@@ -1577,9 +1674,23 @@
             const leftCols = rowsTree(b.left, b.leftAv, true).reverse(), rightCols = rowsTree(b.right, b.rightAv, true);
             const middle = fitChain('v', [{ node: fitPad(), size: b.x0 - b.left.total }, ...leftCols, { node: { slot: hero.slot, hero: true }, size: b.hw }, ...rightCols, { node: fitPad(), size: R.w - b.hw - b.x0 - b.right.total }]);
             const tree = fitChain('h', [{ node: fitPad(), size: b.y0 - b.top.total }, ...rowsTree(b.top, b.topAv, false), { node: middle, size: b.hh }, ...rowsTree(b.bot, b.botAv, false), { node: fitPad(), size: b.y0 - b.bot.total }]);
-            return { tree, count: b.count, hw: b.hw, hh: b.hh };
+            return { tree, count: b.count, hw: b.hw, hh: b.hh, area: b.area };
         }
 
+        // Try bigger minimum sizes first (when "auto" is on) and smaller ones when the spotlight is a native-size picture; take the biggest minimum that still covers the region well, so tiles are not tiny and there is not much black
+        function fitPlanBest(R, sup, hero, s, defAR, forced) {
+            const list = [];
+            if (prefs.fitAuto) { let v = Math.max(s, Math.round(0.2 * Math.sqrt(R.w * R.h) / 10) * 10); while (v > s * 1.02) { list.push(v); v = Math.round(v * 0.88); } }
+            list.push(s);
+            if (forced) [0.85, 0.7, 0.55].forEach(k => list.push(Math.round(s * k)));
+            let best = null;
+            for (const sv of list) {
+                const p = fitPlan(R, sup, hero, sv, defAR), cov = (p.area || 0) / (R.w * R.h);
+                if (cov >= 0.85) { best = p; break; }
+                if (!best || cov > best._cov) { p._cov = cov; best = p; }
+            }
+            return best;
+        }
         let boardBusy = false;                                  // true while you are dragging a divider or a tile
         let fitMeta = { heroKey: null, last: 0, W: 0, H: 0 };
         const fitBoardOn = () => { const t = boardTree(); return !!(t && t.fit); };
@@ -1635,8 +1746,8 @@
                     const ar = heroEntry.ar || heroEntry.rect.w / heroEntry.rect.h;
                     hero = { slot: heroEntry.node.slot, ar };
                     heroInfo = { key: heroEntry.key, userHero: false };
-                    if (force && heroEntry.key === force.key) {      // native size wins over everything else: others shrink or move out
-                        const k = Math.min(1, 0.92 * g.r.w / force.w, 0.92 * g.r.h / force.h);
+                    if (force && heroEntry.key === force.key) {      // native size wins over everything else: it opens in the middle at full resolution (fitted to the window if bigger); the others shrink or move out
+                        const k = Math.min(1, 0.985 * g.r.w / force.w, 0.985 * g.r.h / force.h);
                         hero.fw = force.w * k / g.r.w; hero.fh = force.h * k / g.r.h; heroInfo.userHero = true; heroInfo.scale = k;
                     } else if (fitMeta.heroKey && heroEntry.key === fitMeta.heroKey) {      // same spotlight as last time
                         const fw = Math.min(0.92, heroEntry.rect.w / g.r.w), fh = Math.min(0.92, heroEntry.rect.h / g.r.h);
@@ -1647,7 +1758,7 @@
                     }
                 }
                 const sup = lv.filter(e => e !== heroEntry).map(e => ({ slot: e.node.slot, ar: e.ar }));
-                const plan = fitPlan({ w: g.r.w, h: g.r.h }, sup, hero, s, defAR);
+                const plan = fitPlanBest({ w: g.r.w, h: g.r.h }, sup, hero, s, defAR, !!(force && g === main));
                 g.result = plan.tree; total += plan.count;
                 if (g === main && plan.hw) { heroInfo.fw = plan.hw / g.r.w; heroInfo.fh = plan.hh / g.r.h; }
             });
@@ -1723,8 +1834,9 @@
             probeQueue();
         }
         setInterval(fitTick, 1000);
-        function syncFitUi() { $('fit-keep').checked = !!prefs.fitKeep; $('fit-min').value = prefs.fitMin; $('fit-min-val').textContent = prefs.fitMin; $('fit-every').value = String(prefs.fitEvery); }
+        function syncFitUi() { $('fit-auto').checked = !!prefs.fitAuto; $('fit-keep').checked = !!prefs.fitKeep; $('fit-min').value = prefs.fitMin; $('fit-min-val').textContent = prefs.fitMin; $('fit-every').value = String(prefs.fitEvery); }
         $('fit-btn').addEventListener('click', () => autoFit(true));
+        $('fit-auto').addEventListener('change', e => { prefs.fitAuto = e.target.checked; savePrefs(); if (fitBoardOn()) { fitMeta.heroKey = null; autoFit(false); } });
         $('fit-keep').addEventListener('change', e => { prefs.fitKeep = e.target.checked; savePrefs(); if (prefs.fitKeep) autoFit(true); });
         const refitSoon = debounce(() => { if (fitBoardOn()) { fitMeta.heroKey = null; autoFit(false); } }, 400);
         $('fit-min').addEventListener('input', e => { prefs.fitMin = +e.target.value; $('fit-min-val').textContent = prefs.fitMin; savePrefs(); refitSoon(); });
@@ -1752,6 +1864,13 @@
             h.addEventListener('pointerdown', e => { if (e.target !== x) startTileDrag(e, cell); });
             h.addEventListener('click', e => e.stopPropagation());
             cell.appendChild(h);
+            [['nw', 0, 0], ['ne', 1, 0], ['sw', 0, 1], ['se', 1, 1]].forEach(([c, right, bottom]) => {
+                const ch = document.createElement('div');
+                ch.className = 'corner-h ' + c; ch.title = 'Drag to resize this picture (it keeps its shape)';
+                ch.addEventListener('pointerdown', e => startCornerDrag(e, cell, !!right, !!bottom));
+                ch.addEventListener('click', e => e.stopPropagation());
+                cell.appendChild(ch);
+            });
             const dot = document.createElement('div');
             dot.className = 'cell-dot'; dot.textContent = '⋯'; dot.title = 'Show this tile\'s buttons';
             dot.addEventListener('click', e => { e.stopPropagation(); setReveal(cell, !cell.classList.contains('reveal')); });
@@ -2241,6 +2360,7 @@
                 vs.addEventListener('input', () => { soundVol.set(item._key, +vs.value); soundSet.add(item._key); syncSound(); });
                 actions.appendChild(vs);
             }
+            actions.appendChild(mkBtn('⇄ Other window', () => linkMoveOut(pos)));
             if (pos >= heroCount()) {
                 if (boardTree()) { if (!item.isStream && !item.sprite) actions.appendChild(mkBtn('⛶ Native size', () => nativeOnBoard(pos))); }
                 else if (heroKinds().includes('media')) actions.appendChild(mkBtn('⛶ Show native size', () => setHero(pos)));
@@ -2372,7 +2492,7 @@
             saveJSON('arenaFavoritesV1', [...favorites.values()]);
             cloudStatus('Cloud favorites removed from this device.');
         });
-        if (cloudPrefs.url) setTimeout(() => loadCloud(true), 0);      // quietly pick up new uploads every time GOONZONE opens
+        if (cloudPrefs.url && !SAT) setTimeout(() => loadCloud(true), 0);      // quietly pick up new uploads every time GOONZONE opens
         // ---- AWS Signature V4 (what Backblaze's S3-compatible API expects) ----
         const SIG_ENC = new TextEncoder();
         const sigHex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -3065,15 +3185,16 @@
                 row.append(lab, btn);
                 batchList.appendChild(row);
             });
+            try { mfRender(); } catch (e) {}
         }
 
         // Remove one pasted HTML body: drops its items from the pool (unless another paste also has them)
-        function removeBatch(id) {
+        function removeBatch(id, silent) {
             const b = batches.find(x => x.id === id);
             if (!b) return;
             const mine = mediaPool.filter(it => it._batches.includes(id));
             const unique = mine.filter(it => it._batches.length === 1).length;
-            if (!confirm(`Remove "${b.label}"?\n${unique} item(s) will be taken out of the pool.`)) return;
+            if (!silent && !confirm(`Remove "${b.label}"?\n${unique} item(s) will be taken out of the pool.`)) return;
 
             // Snapshot on-screen items as objects, since removing items shifts pool indices
             const toObjs = (slots, arr) => slots.map(i => (i !== null && arr[i]) ? arr[i] : null);
@@ -3163,7 +3284,7 @@
 
         // ---------- LOCAL FOLDER (Chrome / Edge) + EXPORT / IMPORT ----------
         // Folder layout:  arena-favorites.json, arena-session.json, favorites/<media files>
-        const FS_OK = typeof window.showDirectoryPicker === 'function';
+        const FS_OK = typeof window.showDirectoryPicker === 'function' && !SAT;
         let dirHandle = null, favDir = null, pendingHandle = null, syncing = false, syncAgain = false;
         const localUrls = new Map();            // favorite key -> blob: url of its saved copy
         const saveTried = new Set();            // keys whose download already failed this session (retried on manual Sync)
@@ -3914,7 +4035,7 @@
             return false;
         }
         function audFolderPrune(seen) {
-            const gone = aud.lib.filter(t => t.fkey && !seen.has(t.fkey));
+            const gone = aud.lib.filter(t => t.fkey && t.fkey.startsWith('local:') && !seen.has(t.fkey));
             if (!gone.length) return false;
             const ids = new Set(gone.map(t => t.id));
             aud.lib = aud.lib.filter(t => !ids.has(t.id)); aud.queue = aud.queue.filter(id => !ids.has(id));
@@ -4196,7 +4317,7 @@
         $('enter-empty-btn').addEventListener('click', () => enterArenaAfterLoad());
 
         // Items arriving from outside the page (the Send to Arena browser extension) join the pool as their own batch
-        function addItemsAsBatch(items, title) {
+        function addItemsAsBatch(items, title, opts) {
             let added = 0, dup = 0;
             const batchId = ++batchSeq, pending = [];
             items.forEach(it => {
@@ -4209,8 +4330,8 @@
             pending.forEach(it => { if (!it._batches.includes(batchId)) it._batches.push(batchId); });
             const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             batches.push({ id: batchId, label: `#${batchId} · ${stamp} · ${title}` });
-            renderBatches(); enterArenaAfterLoad();
-            return { added, dup };
+            renderBatches(); if (!(opts && opts.noEnter)) enterArenaAfterLoad();
+            return { added, dup, batchId };
         }
         function receiveSent(list) {
             const media = [], audio = [];
@@ -4240,6 +4361,226 @@
         });
         window.__gzReady = true;      // tells the extension this page can take items
 
+
+
+        // ---------- MEDIA FOLDERS: any folder as a source, remembered, but switched on per session ----------
+        const MF_CAP = 4000;
+        let mfList = loadJSON('arenaMediaFoldersV1', []).filter(f => f && f.id && f.name);
+        const mfHandles = new Map(), mfState = new Map();      // id -> handle ; id -> { batchId, urls, audio, msg, busy }
+        const mfSave = () => saveJSON('arenaMediaFoldersV1', mfList.map(f => ({ id: f.id, name: f.name, sub: f.sub !== false })));
+        const mfSt = id => { let o = mfState.get(id); if (!o) { o = { batchId: null, urls: [], msg: '', busy: false }; mfState.set(id, o); } return o; };
+        const mfIsOn = id => { const o = mfState.get(id); return !!(o && o.batchId && batches.some(b => b.id === o.batchId)) || !!(o && o.busy === 'on'); };
+        async function mfScan(f, h, st) {
+            const items = []; let capped = false, n = 0;
+            const walk = async (dir, prefix, depth) => {
+                for await (const [name, eh] of dir.entries()) {
+                    if (items.length >= MF_CAP) { capped = true; return; }
+                    if (eh.kind === 'directory') { if (f.sub !== false && depth < 10) await walk(eh, prefix + name + '/', depth + 1); continue; }
+                    if (AUDIO_FILE_RE.test(name)) { try { audFolderAdd('mf:' + f.id + ':' + prefix + name, name, eh); } catch (e) {} continue; }
+                    if (!MEDIA_FILE_RE.test(name)) continue;
+                    let file; try { file = await eh.getFile(); } catch (e) { continue; }
+                    const url = URL.createObjectURL(file); st.urls.push(url);
+                    items.push({ url, _raw: '', isVideo: VIDEO_FILE_RE.test(name), pageUrl: null, _key: 'mf:' + f.id + ':' + prefix + name, name });
+                    if (++n % 150 === 0) { st.msg = `reading… ${n}`; mfRender(); }
+                }
+            };
+            await walk(h, '', 0);
+            return { items, capped };
+        }
+        async function mfTurnOn(f) {
+            const h = mfHandles.get(f.id), st = mfSt(f.id); if (!h || st.busy) return;
+            st.busy = 'on'; st.msg = 'asking for permission…'; mfRender();
+            try {
+                let ok = (await h.queryPermission({ mode: 'read' })) === 'granted';
+                if (!ok) ok = (await h.requestPermission({ mode: 'read' })) === 'granted';
+                if (!ok) { st.msg = '⚠ permission was not given'; return; }
+                st.urls = []; st.msg = 'reading…'; mfRender();
+                const { items, capped } = await mfScan(f, h, st);
+                const r = addItemsAsBatch(items, '📂 ' + f.name, { noEnter: true });
+                st.batchId = r.batchId || null;
+                st.msg = items.length ? `${items.length} item${items.length > 1 ? 's' : ''}` + (capped ? ` (stopped at ${MF_CAP})` : '') + (r.dup ? `, ${r.dup} already in the pool` : '') : 'no pictures or videos found';
+            } catch (e) { console.warn('GOONZONE media folder', e); st.msg = '⚠ could not read this folder (moved or deleted?)'; }
+            finally { st.busy = false; mfRender(); }
+        }
+        function mfTurnOff(f) {
+            const st = mfSt(f.id);
+            if (st.batchId && batches.some(b => b.id === st.batchId)) removeBatch(st.batchId, true);
+            st.batchId = null; st.urls.forEach(u => URL.revokeObjectURL(u)); st.urls = []; st.msg = '';
+            const pre = 'mf:' + f.id + ':';
+            const gone = aud.lib.filter(t => t.fkey && t.fkey.startsWith(pre));
+            if (gone.length) { gone.forEach(t => URL.revokeObjectURL(t.src)); const ids = new Set(gone.map(t => t.id)); aud.lib = aud.lib.filter(t => !ids.has(t.id)); aud.queue = aud.queue.filter(id => !ids.has(id)); audSave(); audRender(); }
+            mfRender();
+        }
+        function mfRender() {
+            const box = $('mf-list'); if (!box) return;
+            box.innerHTML = '';
+            if (!FS_OK) { box.textContent = 'This browser cannot read folders. Use Chrome or Edge on a computer.'; box.className = 'hint'; return; }
+            if (!mfList.length) { box.className = 'hint'; box.textContent = 'No folders yet.'; }
+            else box.className = '';
+            mfList.forEach(f => {
+                const st = mfSt(f.id), on = mfIsOn(f.id);
+                const row = document.createElement('div'); row.className = 'mf-row';
+                const sw = document.createElement('input'); sw.type = 'checkbox'; sw.className = 'mf-sw'; sw.checked = on; sw.title = 'Use this folder in this session';
+                sw.disabled = !mfHandles.has(f.id) || !!st.busy;
+                sw.addEventListener('change', () => { if (sw.checked) mfTurnOn(f); else mfTurnOff(f); });
+                const nm = document.createElement('span'); nm.className = 'mf-name'; nm.textContent = f.name; nm.title = f.name;
+                const info = document.createElement('span'); info.className = 'mf-info'; info.textContent = st.msg || (mfHandles.has(f.id) ? 'off' : 'loading…');
+                const sub = document.createElement('label'); sub.className = 'mf-sub'; const sc = document.createElement('input'); sc.type = 'checkbox'; sc.checked = f.sub !== false;
+                sc.addEventListener('change', () => { f.sub = sc.checked; mfSave(); if (mfIsOn(f.id)) { mfTurnOff(f); mfTurnOn(f); } });
+                sub.append(sc, document.createTextNode(' sub-folders'));
+                const del = document.createElement('button'); del.className = 'secondary'; del.textContent = 'Forget'; del.title = 'Remove this folder from the list (nothing on disk changes)';
+                del.addEventListener('click', () => { mfTurnOff(f); mfList = mfList.filter(x => x !== f); mfHandles.delete(f.id); idb.set('mf:' + f.id, null); mfState.delete(f.id); mfSave(); mfRender(); });
+                row.append(sw, nm, info, sub, del); box.appendChild(row);
+            });
+            const n = mediaPool.length, eb = $('enter-empty-btn');
+            if (eb) eb.textContent = n ? `▶ Open GOONZONE (${n} items)` : '▶ Open GOONZONE (empty)';
+        }
+        (async () => {
+            if (!FS_OK) { mfRender(); return; }
+            for (const f of mfList) { const h = await idb.get('mf:' + f.id); if (h) mfHandles.set(f.id, h); }
+            mfList = mfList.filter(f => mfHandles.has(f.id) || true);
+            mfRender();
+        })();
+        $('mf-add').addEventListener('click', async () => {
+            if (!FS_OK) { freeToast('This browser cannot read folders (use Chrome or Edge on a computer)'); return; }
+            let h; try { h = await window.showDirectoryPicker({ mode: 'read' }); } catch (e) { return; }
+            for (const [id, eh] of mfHandles) { try { if (await eh.isSameEntry(h)) { const ex = mfList.find(x => x.id === id); if (ex && !mfIsOn(id)) mfTurnOn(ex); else freeToast('That folder is already in the list'); return; } } catch (e) {} }
+            const f = { id: 'f' + Date.now().toString(36) + Math.floor(Math.random() * 99), name: h.name || 'folder', sub: true };
+            mfList.push(f); mfHandles.set(f.id, h); await idb.set('mf:' + f.id, h); mfSave(); mfRender(); mfTurnOn(f);
+        });
+
+
+        // ---------- LINKED WINDOWS: a second window that shares this pool; tiles can be moved between the two ----------
+        let peer = null, satWin = null, linkSeq = 0, hoverCell = null, hoverT = 0, lastHover = 0;
+        const linkPending = new Map();
+        const linkOpen = () => !!peer && !peer.closed;
+        const outsideWin = ev => ev.clientX < 0 || ev.clientY < 0 || ev.clientX > window.innerWidth || ev.clientY > window.innerHeight;
+        function packItem(it) {
+            const o = {};
+            for (const k in it) { const v = it[k]; if (typeof v === 'function' || (typeof Node !== 'undefined' && v instanceof Node)) continue; if (k === '_batches' || k === '_away') continue; o[k] = v; }
+            try { return JSON.parse(JSON.stringify(o)); } catch (e) { return null; }
+        }
+        function ensurePool(o) {
+            let it = poolMap.get(o._key);
+            if (it) { it._away = false; return mediaPool.indexOf(it); }
+            it = o; it._batches = []; poolMap.set(it._key, it); mediaPool.push(it); return mediaPool.length - 1;
+        }
+        function linkSend(msg) { if (!peer) return false; try { peer.postMessage(msg, '*'); return true; } catch (e) { return false; } }
+        function viewOrigin() { const bx = (window.outerWidth - window.innerWidth) / 2; return { x: window.screenX + bx, y: window.screenY + (window.outerHeight - window.innerHeight) - bx }; }
+        function cellAtScreen(sx, sy) {
+            const o = viewOrigin(), cx = sx - o.x, cy = sy - o.y;
+            if (cx < 0 || cy < 0 || cx > window.innerWidth || cy > window.innerHeight) return -2;
+            return cells.findIndex(c => { const r = c.getBoundingClientRect(); return cx >= r.left && cx < r.right && cy >= r.top && cy < r.bottom; });
+        }
+        function linkHover(sx, sy) { const now = Date.now(); if (now - lastHover < 60) return; lastHover = now; linkSend({ t: 'hover', sx, sy }); }
+        function setHover(i) {
+            if (hoverCell && hoverCell !== cells[i]) hoverCell.classList.remove('link-target');
+            hoverCell = i >= 0 ? cells[i] : null; if (hoverCell) hoverCell.classList.add('link-target');
+            clearTimeout(hoverT); hoverT = setTimeout(() => setHover(-1), 500);
+        }
+        // send the picture in tile `pos` to the other window (dropped at a screen point, or just into its next spot)
+        function linkMoveOut(pos, sx, sy) {
+            if (!linkOpen()) { freeToast('Open the second window first (🪟 Window 2)'); return; }
+            if (viewMode !== 'pool') { freeToast('Moving tiles between windows works in the pool view'); return; }
+            const it = slotItem(pos); if (!it) return;
+            const o = packItem(it); if (!o) return;
+            const id = ++linkSeq; linkPending.set(id, { it });
+            linkSend({ t: 'tile', id, item: o, sx: sx == null ? null : sx, sy: sy == null ? null : sy });
+            setTimeout(() => { if (linkPending.has(id)) { linkPending.delete(id); freeToast('The other window did not answer'); } }, 2500);
+        }
+        function linkTileIn(m) {
+            if (viewMode !== 'pool' || !cells.length) { linkSend({ t: 'ack', id: m.id, ok: false, why: 'busy' }); return; }
+            let pos = -1;
+            if (m.sx != null) { pos = cellAtScreen(m.sx, m.sy); if (pos === -2) { linkSend({ t: 'ack', id: m.id, ok: false, why: 'miss' }); return; } }
+            if (pos >= 0 && slotKind(pos) === 'cam' && !m.item.isStream) pos = -1;
+            if (pos < 0) {
+                const cand = cells.map((c, i) => ({ i, r: c.getBoundingClientRect() })).filter(x => slotKind(x.i) !== 'cam' && !(comic.on && x.i === 0));
+                cand.sort((a, b) => ((activeSlots[a.i] == null ? 0 : 1) - (activeSlots[b.i] == null ? 0 : 1)) || (a.r.width * a.r.height - b.r.width * b.r.height));
+                if (!cand.length) { linkSend({ t: 'ack', id: m.id, ok: false, why: 'busy' }); return; }
+                pos = cand[0].i;
+            }
+            const idx = ensurePool(m.item), old = activeSlots[pos], disp = old != null ? mediaPool[old] : null;
+            if (disp) disp._away = true;
+            activeSlots[pos] = idx; updateQueue(); renderCell(cells[pos], pos); updateStats();
+            linkSend({ t: 'ack', id: m.id, ok: true, item: disp ? packItem(disp) : null });
+            freeToast('⇄ A tile arrived from the other window');
+        }
+        function linkAck(m) {
+            const p = linkPending.get(m.id); if (!p) return; linkPending.delete(m.id);
+            if (!m.ok) { freeToast(m.why === 'miss' ? 'Drop it inside the other window' : 'The other window could not take it right now'); return; }
+            p.it._away = true;
+            const pos = activeSlots.findIndex(i => i != null && mediaPool[i] === p.it); if (pos < 0) { updateQueue(); return; }
+            if (m.item) { activeSlots[pos] = ensurePool(m.item); updateQueue(); renderCell(cells[pos], pos); }
+            else { activeSlots[pos] = null; updateQueue(); fillEmptySlots().forEach(i => renderCell(cells[i], i)); }
+            updateStats();
+        }
+        function linkGive(n) {                 // main window: hand some of the waiting queue to the other window (they never show the same picture)
+            if (viewMode !== 'pool') return [];
+            const take = Math.min(n || 20, Math.ceil(poolQueue.length / 2)), out = [];
+            for (let i = 0; i < take; i++) { const idx = poolQueue.shift(); if (idx == null) break; const it = mediaPool[idx]; if (!it) continue; const o = packItem(it); if (o) { it._away = true; out.push(o); } }
+            updateStats(); return out;
+        }
+        let peerOk = false;
+        window.addEventListener('message', ev => {
+            const m = ev.data; if (!m || typeof m !== 'object' || !m.t) return;
+            if (m.t === 'hello') {
+                let mine = false;
+                if (!SAT) { try { mine = ev.source === satWin || ev.source.opener === window; } catch (e) { mine = ev.source === satWin; } }
+                if (!mine) return;
+                peer = ev.source; linkSend({ t: 'welcome' }); return;
+            }
+            if (!peer || ev.source !== peer) return;
+            if (m.t === 'welcome') { peerOk = true; return; }
+            if (m.t === 'need') { const items = linkGive(m.n); linkSend({ t: 'items', items }); }
+            else if (m.t === 'items') {
+                if (!(m.items || []).length) return;
+                m.items.forEach(o => { if (o && o._key) ensurePool(o); });
+                if (arenaStarted) { updateQueue(); fillEmptySlots().forEach(i => renderCell(cells[i], i)); updateStats(); } else enterArenaAfterLoad();
+            }
+            else if (m.t === 'tile') linkTileIn(m);
+            else if (m.t === 'ack') linkAck(m);
+            else if (m.t === 'hover') { setHover(cellAtScreen(m.sx, m.sy)); }
+            else if (m.t === 'hover-end') setHover(-1);
+            else if (m.t === 'fav' && !SAT) {
+                if (m.on && m.rec) { if (!favorites.has(m.key)) { purged.delete(m.key); favorites.set(m.key, m.rec); } } else favorites.delete(m.key);
+                saveFavorites(); refreshSaveBadges(); updateStats();
+            }
+            else if (m.t === 'bye' && !SAT) {      // the second window was closed: its pictures come back to this one
+                (m.items || []).forEach(o => { if (o && o._key) ensurePool(o); });
+                peer = null; updateQueue(); fillEmptySlots().forEach(i => renderCell(cells[i], i)); updateStats(); freeToast('Window 2 closed: its pictures came back');
+            }
+        });
+        async function openSatellite() {
+            if (SAT) return;
+            if (!arenaStarted) { freeToast('Open the arena first, then press 🪟 Window 2'); return; }
+            let w = null;
+            try { w = window.open('', 'gz-satellite', 'popup=yes,width=1200,height=800'); } catch (e) {}
+            if (!w) { freeToast('The browser blocked the new window: allow pop-ups for this page and try again'); return; }
+            let fresh = false; try { fresh = w.location.href === 'about:blank'; } catch (e) {}
+            if (fresh) w.location.href = location.href.split('#')[0];
+            satWin = w;
+            try {      // put it on the other screen when the browser lets us see the screens
+                if (fresh && window.getScreenDetails) {
+                    const d = await getScreenDetails(), o = d.screens.find(sc => sc !== d.currentScreen);
+                    if (o) { w.moveTo(o.availLeft, o.availTop); w.resizeTo(o.availWidth, o.availHeight); }
+                }
+            } catch (e) {}
+            freeToast(fresh ? '🪟 Window 2 opened: drag it to your other screen (F11 for full screen)' : '🪟 Window 2 is already open');
+        }
+        $('win2-btn').addEventListener('click', openSatellite);
+        setInterval(() => { if (SAT && peer && arenaStarted && viewMode === 'pool' && poolQueue.length < 10) linkSend({ t: 'need', n: 24 }); }, 2500);
+        if (SAT) {
+            const _tf = toggleFavorite;
+            toggleFavorite = function (item, btn) { _tf(item, btn); const f = favorites.get(item._key); linkSend({ t: 'fav', key: item._key, on: !!f, rec: f ? packItem(f) : null }); };
+            window.addEventListener('pagehide', () => { const items = []; mediaPool.forEach(it => { if (!it._away && !isFiltered(it._key) && items.length < 3000) { const o = packItem(it); if (o) items.push(o); } }); linkSend({ t: 'bye', items }); });
+            document.title = 'GOONZONE · window 2';
+            peer = window.opener;
+            $('win2-btn').style.display = 'none'; $('aud-btn').style.display = 'none';
+            enterArenaAfterLoad(); backBtn.style.display = 'none';
+            const hi = setInterval(() => { if (peerOk) { clearInterval(hi); return; } linkSend({ t: 'hello' }); }, 800);
+            linkSend({ t: 'hello' });
+            setTimeout(() => { if (!peerOk) freeToast('Could not find the main GOONZONE window. Close this one and press 🪟 Window 2 there.'); }, 6000);
+        }
 
         // ---------- VIDEO / STREAM PICKER ----------
         const pickerEl = $('picker'), pickBtn = $('pick-btn'), pkTarget = $('pk-target'), pkKind = $('pk-kind'), pkFilter = $('pk-filter'), pkList = $('pk-list'), pkNote = $('pk-note');
