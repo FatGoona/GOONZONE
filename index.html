@@ -31,9 +31,9 @@
         .cell.cover img, .cell.cover video, .cell.cover canvas { object-fit:cover; }
         .cell iframe { width:100%; height:100%; border:0; background:#000; }
         .cell-actions.always { opacity:.9; }
-        .corner-h { position:absolute; width:20px; height:20px; z-index:10; opacity:0; touch-action:none; transition:opacity .15s ease; }
-        .corner-h.nw { left:0; top:0; cursor:nwse-resize; border-top:3px solid #fff; border-left:3px solid #fff; border-top-left-radius:4px; }
-        .corner-h.ne { right:0; top:0; cursor:nesw-resize; border-top:3px solid #fff; border-right:3px solid #fff; border-top-right-radius:4px; }
+        .corner-h { position:absolute; width:18px; height:18px; z-index:8; opacity:0; touch-action:none; transition:opacity .15s ease; }
+        .corner-h.nw { left:0; top:24px; cursor:nwse-resize; border-top:3px solid #fff; border-left:3px solid #fff; border-top-left-radius:4px; }
+        .corner-h.ne { right:0; top:24px; cursor:nesw-resize; border-top:3px solid #fff; border-right:3px solid #fff; border-top-right-radius:4px; }
         .corner-h.sw { left:0; bottom:0; cursor:nesw-resize; border-bottom:3px solid #fff; border-left:3px solid #fff; border-bottom-left-radius:4px; }
         .corner-h.se { right:0; bottom:0; cursor:nwse-resize; border-bottom:3px solid #fff; border-right:3px solid #fff; border-bottom-right-radius:4px; }
         @media (hover:hover) { .cell:hover .corner-h { opacity:.75; } .corner-h:hover { opacity:1 !important; } }
@@ -539,7 +539,7 @@
             </select>
             <label id="vol-wrap" title="Volume for videos you have turned sound on for (use a video's 🔇 button to turn its sound on)">🔊 <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.7"></label>
             <button id="undo-btn" title="Undo last skip (← or Backspace)">↶ Back</button>
-            <button id="skip-all-btn" title="Skip the whole grid (→ or Space)">⏭ Next grid</button>
+            <button id="skip-all-btn" title="Skip the whole grid (→ or Space). With the box ticked, the tiles are also re-formed from scratch, like a fresh session.">⏭ Next grid</button><label id="next-fresh-lbl" title="Next grid also rebuilds the layout from scratch (clears a messy arrangement; keeps Auto-fill if it was on)"><input type="checkbox" id="next-fresh"> fresh</label>
             <label id="mix-favs-wrap" title="When ticked, your favorites are shuffled into the main pool alongside everything else"><input type="checkbox" id="mix-favs"> ★ Mix favorites into pool</label>
             <button id="fav-view-btn">★ Favorites (0)</button>
             <button id="folder-btn" title="Pick a folder: favorites (and the media files themselves) are saved there automatically and reloaded from it next time">📁 Save folder</button>
@@ -621,7 +621,7 @@
         const purged = new Set(loadJSON('arenaPurgedV1', []));        // favorites you purged: they stay gone even if an old export / folder file still lists them
         const savePurged = () => saveJSON('arenaPurgedV1', [...purged]);
         const favorites = new Map(loadJSON('arenaFavoritesV1', []).map(f => [f._key, f]));
-        const prefs = Object.assign({ layout: window.innerWidth > 1024 ? '3x2' : (window.innerWidth < 600 ? '1x2' : '2x3'), fit: 'contain', fitSpot: 'cover', volume: 0.7, camAR: '16:9', dojinCams: 0, camOnly: true, mixFavs: false, stillMix: 'med', fitMin: 220, fitAuto: true, fitKeep: false, fitEvery: 25 }, loadJSON('arenaPrefsV1', {}));
+        const prefs = Object.assign({ layout: window.innerWidth > 1024 ? '3x2' : (window.innerWidth < 600 ? '1x2' : '2x3'), fit: 'contain', fitSpot: 'cover', volume: 0.7, camAR: '16:9', dojinCams: 0, camOnly: true, mixFavs: false, stillMix: 'med', fitMin: 220, fitAuto: true, nextFresh: true, fitKeep: false, fitEvery: 25 }, loadJSON('arenaPrefsV1', {}));
         if (prefs.layout === 'spot') prefs.layout = 'spot1';
         // Tiling boards: your edited arrangement of a layout, remembered per layout and screen shape ("3x2|Ld" = 3x2 on a desktop-sized landscape screen)
         let nodeSeq = 0;
@@ -2093,7 +2093,19 @@
             cells.forEach((c, i) => renderCell(c, i));
             pruneSound();
             updateStats();
+            if (prefs.nextFresh && viewMode === 'pool' && !comic.on) freshLayout();
         }
+        // Throw away a messed-up arrangement: back to the default layout for the chosen Layout setting, or a fresh Auto-fill if that was in use
+        function freshLayout() {
+            const wasFit = fitBoardOn() || prefs.fitKeep;
+            if (boards[boardKey()]) { delete boards[boardKey()]; saveBoards(); }
+            heroTarget = null; heroRR = 0; camRR = 0;
+            if (isSpot()) { rebuildLayout(); pickAnimatedHero(); }
+            rebuildLayout(); syncFreeUi();
+            if (wasFit) { fitMeta.heroKey = null; fitMeta.userHero = false; setTimeout(() => { if (arenaStarted && !comic.on && viewMode === 'pool') autoFit(false); }, 700); }
+        }
+        $('next-fresh').checked = !!prefs.nextFresh;
+        $('next-fresh').addEventListener('change', e => { prefs.nextFresh = e.target.checked; savePrefs(); });
 
         function goBack() {
             const h = histories[viewMode];
